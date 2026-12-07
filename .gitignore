@@ -1,0 +1,8 @@
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+memtest_vulkan.exe
+memtest_vulkan*.zip
+*.log

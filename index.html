@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiemaszkoLab · RTX Diag</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#05080d;--panel:#0b1018;--panel2:#0f1621;--line:#1b2636;--ink:#e7f0ff;--dim:#6d7f97;--green:#2bff88;--cyan:#00e6ff;--amber:#ffc23d;--red:#ff3b4e;--glow:0 0 16px;}
+  *{box-sizing:border-box;border-radius:0 !important;}
+  html,body{margin:0;height:100%;}
+  body{background:radial-gradient(1200px 600px at 20% -10%,#0d1a2b 0,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#0a1420 0,transparent 55%),var(--bg);color:var(--ink);font-family:"JetBrains Mono",ui-monospace,monospace;padding:14px;overflow:hidden;}
+  .wrap{max-width:1680px;margin:0 auto;height:calc(100vh - 28px);display:flex;flex-direction:column;gap:12px;}
+  header{display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 20px;}
+  .brand{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:3px;font-size:22px;}
+  .brand b{color:var(--green);text-shadow:var(--glow) var(--green);}
+  .subt{font-family:Orbitron,sans-serif;letter-spacing:3px;color:var(--cyan);font-size:11px;text-shadow:var(--glow) var(--cyan);}
+  .tag{color:var(--dim);font-size:11px;letter-spacing:1px;margin-top:2px;}
+  .gpuname{margin-left:auto;text-align:right;}
+  .gpuname .n{font-family:Orbitron,sans-serif;font-weight:700;font-size:16px;}
+  .gpuname .meta{color:var(--dim);font-size:12px;}
+  .badge{display:inline-block;border:1px solid var(--green);color:var(--green);padding:3px 10px;font-weight:700;letter-spacing:2px;font-size:13px;text-shadow:var(--glow) var(--green);margin-left:10px;}
+  .main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;flex:1;min-height:0;}
+  .col{display:flex;flex-direction:column;gap:12px;min-height:0;}
+  .panel{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 14px;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+  .panel h3{margin:0 0 9px;font-family:Orbitron,sans-serif;font-weight:700;letter-spacing:2px;font-size:11px;color:var(--dim);display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .panel::before{content:"";position:absolute;top:0;left:0;width:26px;height:2px;background:var(--cyan);box-shadow:var(--glow) var(--cyan);}
+  .vbar{height:34px;border:1px solid var(--line);background:#060a10;position:relative;overflow:hidden;}
+  .vfill{position:absolute;top:0;left:0;bottom:0;width:0%;background:linear-gradient(90deg,#0a4a3a,var(--green));box-shadow:var(--glow) var(--green);transition:width .5s;}
+  .vtxt{position:absolute;top:0;left:0;right:0;bottom:0;text-align:center;line-height:32px;font-weight:700;font-size:15px;letter-spacing:1px;text-shadow:0 0 6px #000;}
+  .vsub{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;margin-top:5px;}
+  .thermo .tbar{height:26px;border:1px solid var(--line);position:relative;overflow:hidden;background:#060a10;}
+  .tfill{position:absolute;top:0;left:0;right:0;bottom:0;}
+  .tmark{position:absolute;top:-3px;bottom:-3px;width:3px;left:0%;background:#fff;box-shadow:0 0 10px #fff,0 0 4px #fff;transition:left .4s;}
+  .tlabels{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;margin-top:4px;}
+  .tfoot{margin-top:7px;font-family:Orbitron,sans-serif;font-weight:700;font-size:18px;letter-spacing:1px;}
+  .tfoot .tnote{font-family:"JetBrains Mono",monospace;font-weight:400;font-size:10px;color:var(--dim);}
+  .gauges{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .gauge{border:1px solid var(--line);background:#070b12;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .gauge svg{width:100%;height:auto;max-height:112px;}
+  .gtitle{font-family:Orbitron,sans-serif;letter-spacing:1px;font-size:9.5px;color:var(--dim);margin-top:1px;text-align:center;}
+  .gval{font-weight:700;font-size:21px;} .gunit{font-size:11px;color:var(--dim);}
+  .viz{flex:1;}
+  .viz select{background:#0c1420;color:var(--ink);border:1px solid var(--line);font-family:inherit;font-size:11px;padding:3px 6px;}
+  .vizwrap{flex:1;position:relative;min-height:0;}
+  #viz{width:100%;height:100%;display:block;background:#04070b;border:1px solid var(--line);}
+  .vizlabel{position:absolute;left:12px;bottom:10px;font-family:Orbitron,sans-serif;letter-spacing:3px;font-size:12px;color:var(--cyan);text-shadow:var(--glow) var(--cyan);pointer-events:none;}
+  .intro{border:1px solid var(--line);background:#070b12;padding:10px 12px;font-size:12px;color:var(--dim);line-height:1.5;}
+  .intro b{color:var(--ink);}
+  .counters{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .stat{border:1px solid var(--line);background:#070b12;padding:9px 12px;}
+  .stat .k{font-size:10px;letter-spacing:2px;color:var(--dim);font-family:Orbitron,sans-serif;}
+  .stat .v{font-weight:700;font-size:23px;line-height:1.1;margin-top:4px;}
+  .stat .u{font-size:11px;color:var(--dim);}
+  .ok{color:var(--green);text-shadow:var(--glow) var(--green);} .bad{color:var(--red);text-shadow:var(--glow) var(--red);}
+  .foot{display:grid;grid-template-columns:1fr 260px 420px;gap:12px;}
+  .term{border:1px solid var(--line);background:#04070b;padding:9px 12px;overflow:hidden;}
+  .term .lab{color:var(--dim);font-size:10px;letter-spacing:2px;font-family:Orbitron,sans-serif;margin-bottom:5px;}
+  .term .line{color:var(--green);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .status{border:1px solid var(--line);background:#070b12;padding:9px 14px;display:flex;align-items:center;}
+  .status .t{font-family:Orbitron,sans-serif;letter-spacing:2px;font-size:17px;font-weight:700;}
+  .dot{display:inline-block;width:9px;height:9px;background:var(--dim);margin-right:8px;}
+  .dot.live{background:var(--green);box-shadow:var(--glow) var(--green);animation:bl 1s infinite;}
+  @keyframes bl{50%{opacity:.3;}}
+  .ctrl{display:flex;flex-direction:column;gap:7px;}
+  .ctrl .row{display:flex;gap:7px;}
+  button.act{flex:1;cursor:pointer;font-family:Orbitron,sans-serif;letter-spacing:1px;font-weight:700;font-size:11px;padding:10px 8px;background:#0c1420;color:var(--ink);border:1px solid var(--line);transition:.15s;}
+  button.act:hover{border-color:var(--cyan);box-shadow:var(--glow) rgba(0,230,255,.4);}
+  button.safe{border-color:var(--green);color:var(--green);}
+  button.full{border-color:var(--amber);color:var(--amber);}
+  button.stop{border-color:var(--red);color:var(--red);}
+  button.rep{border-color:var(--cyan);color:var(--cyan);}
+  button.act:disabled{opacity:.35;cursor:not-allowed;}
+  .ov{position:fixed;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;background:rgba(3,6,10,.88);z-index:20;}
+  .ov .box{border:2px solid var(--line);padding:30px 40px;max-width:560px;background:var(--panel);}
+  .ov h2{font-family:Orbitron,sans-serif;letter-spacing:2px;margin:0 0 12px;}
+  .ov p{color:var(--dim);line-height:1.6;font-size:13px;}
+  .ov label{display:flex;gap:9px;align-items:flex-start;margin:14px 0;font-size:13px;cursor:pointer;}
+  .ov .btns{display:flex;gap:10px;margin-top:8px;}
+  .verd .box{border-color:var(--green);text-align:center;}
+  .verd.fail .box{border-color:var(--red);}
+  .verd .big{font-family:Orbitron,sans-serif;font-weight:900;font-size:52px;letter-spacing:5px;color:var(--green);text-shadow:var(--glow) var(--green);}
+  .verd.fail .big{color:var(--red);text-shadow:var(--glow) var(--red);}
+  .verd .d{color:var(--dim);margin:14px 0 20px;letter-spacing:1px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">Siemaszko<b>Lab</b> <span class="subt">RTX DIAG</span></div>
+      <div class="tag" id="tag" data-i18n="subtitle">Test sprawności karty graficznej</div>
+      <div id="langbar" style="display:flex;gap:4px;margin-top:6px">
+        <span class="flag" data-lang="pl" title="Polski" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇵🇱</span>
+        <span class="flag" data-lang="en" title="English" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇬🇧</span>
+        <span class="flag" data-lang="de" title="Deutsch" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇩🇪</span>
+        <span class="flag" data-lang="fr" title="Français" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇫🇷</span>
+        <span class="flag" data-lang="es" title="Español" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇪🇸</span>
+        <span class="flag" data-lang="pt" title="Português (Brasil)" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇧🇷</span>
+        <span class="flag" data-lang="ar" title="العربية" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇸🇦</span>
+      </div>
+    </div>
+    <div class="gpuname">
+      <div class="n" id="gname">— wykrywanie karty —</div>
+      <div class="meta"><span id="gpstate">P?</span> · FAN <span id="gfan">0</span>% · sterownik <span id="gdrv">?</span> <span class="badge" id="gvram">— GB</span> <span id="verChip" style="opacity:.45;font-size:11px">v…</span></div>
+    </div>
+  </header>
+  <div id="updBar" style="display:none;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;background:#0e1b2b;border:1px solid #1b2636;font-size:13px;color:#9fb0c7">
+    <span><span data-i18n="upd_ver">Wersja</span>&nbsp;<b id="updCur" style="color:#e7f0ff">—</b></span>
+    <span id="updMsg" style="flex:1">…</span>
+    <span id="updProg" style="display:none;width:140px;height:14px;background:#17202e;border:1px solid #243247;position:relative">
+      <span id="updProgFill" style="display:block;height:100%;width:0;background:#2bff88"></span>
+    </span>
+    <button id="updBtn" style="display:none;background:#0c2b1e;border:1px solid #2bff88;color:#2bff88;padding:6px 14px;cursor:pointer;font:inherit">⬆ Zaktualizuj</button>
+    <a id="updCheck" href="#" style="color:#6d7f97;text-decoration:none" data-i18n="upd_check">↻ sprawdź</a>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="panel"><h3>PAMIĘĆ VRAM</h3>
+        <div class="vbar"><div class="vfill" id="vfill"></div><div class="vtxt" id="vtxt">—</div></div>
+        <div class="vsub"><span id="vused">0 GB</span><span id="vmid">—</span><span id="vtotal">0 GB</span></div>
+      </div>
+      <div class="panel thermo"><h3>TERMIKA — ZAPAS DO THROTTLINGU</h3>
+        <div class="tbar"><div class="tfill" id="tfill"></div><div class="tmark" id="tmark"></div></div>
+        <div class="tlabels"><span>30°</span><span id="tlc">cel —</span><span id="tls">slow —</span><span id="tlx">stop —</span></div>
+        <div class="tfoot"><span data-i18n="headroom_label">ZAPAS:</span> <span id="theadroom">—</span> <span class="tnote" data-i18n="headroom_note">do throttlingu</span></div>
+      </div>
+      <div class="panel gauges">
+        <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-temp"></g></svg><div><span class="gval" id="vtemp">0</span><span class="gunit">°C</span></div><div class="gtitle" data-i18n="g_temp">TEMPERATURA</div></div>
+        <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-pow"></g></svg><div><span class="gval" id="vpow">0</span><span class="gunit">W</span></div><div class="gtitle"><span data-i18n="g_pow">POBÓR /</span><span id="plim">—</span> W</div></div>
+        <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-util"></g></svg><div><span class="gval" id="vutil">0</span><span class="gunit">%</span></div><div class="gtitle" data-i18n="g_util">OBCIĄŻENIE</div></div>
+        <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-clk"></g></svg><div><span class="gval" id="vclk">0</span><span class="gunit">MHz</span></div><div class="gtitle" data-i18n="g_clk">ZEGAR RDZENIA</div></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel viz"><h3><span data-i18n="viz_title">WIZUALIZACJA</span>
+        <select id="effSel">
+          <option value="matrix" selected>🟢 Matrix</option>
+          <option value="spectrum">📊 Spektrum</option>
+          <option value="defrag">🧱 Cegiełki (test pamięci)</option>
+          <option value="scan">📡 Skan VRAM</option>
+        </select></h3>
+        <div class="vizwrap"><canvas id="viz"></canvas><div class="vizlabel" id="vizlabel">BEZCZYNNY</div></div>
+      </div>
+      <div class="intro" data-i18n="intro">Zamknij gry i aplikacje 3D przed testem. Health-check (~4 min) sprawdza pamięć i termikę bezpiecznie. Pełny stres (~15 min) obciąża kartę maksymalnie — tylko przy sprawnym chłodzeniu.</div>
+      <div class="panel" id="fanPanel"><h3><span data-i18n="fan_title">WENTYLATORY</span> <span id="fanInfo" style="font-weight:400;color:var(--dim);font-size:12px"></span></h3>
+        <div id="fanCtrl" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="fanAuto" checked> <span data-i18n="fan_auto">Auto</span></label>
+          <input type="range" id="fanRange" min="0" max="100" value="50" step="5" disabled style="flex:1;min-width:120px">
+          <span id="fanVal" style="min-width:42px;text-align:right;font-weight:700">50%</span>
+          <button class="act" id="fanSet" disabled style="padding:6px 14px" data-i18n="fan_set">Ustaw</button>
+        </div>
+        <div id="fanNone" style="display:none;font-size:12px;color:var(--amber);margin-top:6px" data-i18n="fan_none">Sterowanie wentylatorem niedostępne na tej karcie/sterowniku (lub brak uprawnień administratora).</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="counters">
+        <div class="stat"><div class="k" data-i18n="c_bw">PRZEPUSTOWOŚĆ</div><div class="v" id="cbw">0</div><div class="u">GB/s</div></div>
+        <div class="stat"><div class="k" data-i18n="c_it">ITERACJE</div><div class="v" id="cit">0</div><div class="u" data-i18n="u_it">przebiegi</div></div>
+        <div class="stat"><div class="k" data-i18n="c_err">BŁĘDY PAMIĘCI</div><div class="v ok" id="cerr">0</div><div class="u" id="cerru" data-i18n="u_zero">zero</div></div>
+        <div class="stat"><div class="k" data-i18n="c_thr">THROTTLING</div><div class="v ok" id="cthr">NIE</div><div class="u" data-i18n="u_thr">spadek zegara</div></div>
+      </div>
+      <div class="panel" style="flex:1"><h3 data-i18n="result_title">WYNIK</h3>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:13px;color:var(--dim)">
+          <div><span data-i18n="pk_temp">Temp. maks.:</span> <b id="pkt" style="color:var(--ink)">—</b></div>
+          <div><span data-i18n="pk_pow">Pobór maks.:</span> <b id="pkp" style="color:var(--ink)">—</b></div>
+          <div><span data-i18n="pk_head">Min. zapas:</span> <b id="pkh" style="color:var(--ink)">—</b></div>
+        </div>
+        <button class="act rep" id="bRep" disabled data-i18n="btn_report">⬇ ZAPISZ RAPORT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="term"><div class="lab" data-i18n="term_lab">PRZEBIEG TESTU</div><div class="line" id="termline" data-i18n="termline_ready">gotowy — wybierz test poniżej.</div></div>
+    <div class="status"><span class="dot" id="dot"></span><span class="t" id="stt" data-i18n="ready">GOTOWY</span><span id="sttsub" style="color:var(--dim)"></span></div>
+    <div class="ctrl">
+      <div class="row">
+        <button class="act safe" id="bSafe" data-i18n="btn_safe">▶ HEALTH-CHECK (4 min)</button>
+        <button class="act full" id="bFull" data-i18n="btn_full">⚡ PEŁNY STRES (15 min)</button>
+      </div>
+      <button class="act stop" id="bStop" disabled data-i18n="btn_stop">■ STOP</button>
+    </div>
+  </div>
+</div>
+
+<!-- zgoda na pelny stres -->
+<div class="ov" id="consent"><div class="box">
+  <h2 data-i18n="consent_h">⚠️ Pełny stres — potwierdzenie</h2>
+  <p data-i18n="consent_p">Pełny test obciąża kartę na maksimum przez ~15 minut (pełny pobór mocy, wysoka temperatura). Uruchamiaj tylko przy sprawnym chłodzeniu i dobrej wentylacji obudowy. Zamknij inne aplikacje 3D.</p>
+  <label><input type="checkbox" id="consentChk"> <span data-i18n="consent_chk">Rozumiem i chcę uruchomić pełny test obciążeniowy.</span></label>
+  <div class="btns">
+    <button class="act full" id="consentGo" disabled data-i18n="consent_go">URUCHOM PEŁNY TEST</button>
+    <button class="act" id="consentNo" data-i18n="cancel">Anuluj</button>
+  </div>
+</div></div>
+
+<!-- werdykt -->
+<div class="ov verd" id="verdict"><div class="box">
+  <div class="big" id="vbig">OK</div>
+  <div class="d" id="vd"></div>
+  <div class="btns" style="justify-content:center">
+    <button class="act rep" id="vRep" data-i18n="btn_report">⬇ ZAPISZ RAPORT</button>
+    <button class="act" id="vClose" data-i18n="close">zamknij</button>
+  </div>
+</div></div>
+
+<script>
+var $=function(id){return document.getElementById(id);};
+var M={};
+/* ====================== WIELOJĘZYCZNOŚĆ ====================== */
+var I18N={
+ subtitle:{pl:"Test sprawności karty graficznej",en:"Graphics card health test",de:"Grafikkarten-Funktionstest",fr:"Test de santé de la carte graphique",es:"Prueba de estado de la tarjeta gráfica",pt:"Teste de integridade da placa de vídeo",ar:"اختبار سلامة بطاقة الرسوميات"},
+ g_temp:{pl:"TEMPERATURA",en:"TEMPERATURE",de:"TEMPERATUR",fr:"TEMPÉRATURE",es:"TEMPERATURA",pt:"TEMPERATURA",ar:"الحرارة"},
+ g_pow:{pl:"POBÓR /",en:"POWER /",de:"VERBRAUCH /",fr:"CONSO. /",es:"CONSUMO /",pt:"CONSUMO /",ar:"الطاقة /"},
+ g_util:{pl:"OBCIĄŻENIE",en:"LOAD",de:"AUSLASTUNG",fr:"CHARGE",es:"CARGA",pt:"CARGA",ar:"التحميل"},
+ g_clk:{pl:"ZEGAR RDZENIA",en:"CORE CLOCK",de:"KERNTAKT",fr:"FRÉQ. CŒUR",es:"RELOJ NÚCLEO",pt:"CLOCK DO NÚCLEO",ar:"تردد النواة"},
+ headroom_label:{pl:"ZAPAS:",en:"MARGIN:",de:"RESERVE:",fr:"MARGE :",es:"MARGEN:",pt:"MARGEM:",ar:"الهامش:"},
+ headroom_note:{pl:"do throttlingu",en:"to throttling",de:"bis Drosselung",fr:"avant throttling",es:"hasta throttling",pt:"até throttling",ar:"حتى الاختناق"},
+ viz_title:{pl:"WIZUALIZACJA",en:"VISUALIZATION",de:"VISUALISIERUNG",fr:"VISUALISATION",es:"VISUALIZACIÓN",pt:"VISUALIZAÇÃO",ar:"التمثيل المرئي"},
+ opt_matrix:{pl:"🟢 Matrix",en:"🟢 Matrix",de:"🟢 Matrix",fr:"🟢 Matrix",es:"🟢 Matrix",pt:"🟢 Matrix",ar:"🟢 ماتريكس"},
+ opt_spectrum:{pl:"📊 Spektrum",en:"📊 Spectrum",de:"📊 Spektrum",fr:"📊 Spectre",es:"📊 Espectro",pt:"📊 Espectro",ar:"📊 طيف"},
+ opt_defrag:{pl:"🧱 Cegiełki (test pamięci)",en:"🧱 Bricks (memory test)",de:"🧱 Blöcke (Speichertest)",fr:"🧱 Blocs (test mémoire)",es:"🧱 Bloques (test de memoria)",pt:"🧱 Blocos (teste de memória)",ar:"🧱 مكعبات (اختبار الذاكرة)"},
+ opt_scan:{pl:"📡 Skan VRAM",en:"📡 VRAM scan",de:"📡 VRAM-Scan",fr:"📡 Scan VRAM",es:"📡 Escaneo VRAM",pt:"📡 Varredura VRAM",ar:"📡 مسح VRAM"},
+ intro:{pl:"Zamknij gry i aplikacje 3D przed testem. Health-check (~4 min) sprawdza pamięć i termikę bezpiecznie. Pełny stres (~15 min) obciąża kartę maksymalnie — tylko przy sprawnym chłodzeniu.",en:"Close games and 3D apps before testing. Health-check (~4 min) safely checks memory and thermals. Full stress (~15 min) loads the card to the maximum — only with proper cooling.",de:"Schließen Sie Spiele und 3D-Apps vor dem Test. Der Health-Check (~4 Min.) prüft Speicher und Temperatur sicher. Die Volllast (~15 Min.) belastet die Karte maximal — nur bei funktionierender Kühlung.",fr:"Fermez les jeux et applications 3D avant le test. Le health-check (~4 min) vérifie la mémoire et la température en toute sécurité. Le stress complet (~15 min) sollicite la carte au maximum — uniquement avec un refroidissement correct.",es:"Cierre juegos y apps 3D antes de la prueba. El health-check (~4 min) revisa memoria y temperatura de forma segura. El estrés completo (~15 min) exige la tarjeta al máximo — solo con buena refrigeración.",pt:"Feche jogos e apps 3D antes do teste. O health-check (~4 min) verifica memória e temperatura com segurança. O estresse completo (~15 min) exige a placa ao máximo — somente com boa refrigeração.",ar:"أغلق الألعاب وتطبيقات ثلاثية الأبعاد قبل الاختبار. يفحص الفحص السريع (~4 دقائق) الذاكرة والحرارة بأمان. يحمّل الاختبار الكامل (~15 دقيقة) البطاقة إلى أقصى حد — فقط مع تبريد سليم."},
+ c_bw:{pl:"PRZEPUSTOWOŚĆ",en:"BANDWIDTH",de:"DURCHSATZ",fr:"DÉBIT",es:"ANCHO DE BANDA",pt:"LARGURA DE BANDA",ar:"عرض النطاق"},
+ c_it:{pl:"ITERACJE",en:"ITERATIONS",de:"DURCHLÄUFE",fr:"ITÉRATIONS",es:"ITERACIONES",pt:"ITERAÇÕES",ar:"التكرارات"},
+ u_it:{pl:"przebiegi",en:"passes",de:"Läufe",fr:"passes",es:"pasadas",pt:"passagens",ar:"مرات"},
+ c_err:{pl:"BŁĘDY PAMIĘCI",en:"MEMORY ERRORS",de:"SPEICHERFEHLER",fr:"ERREURS MÉMOIRE",es:"ERRORES DE MEMORIA",pt:"ERROS DE MEMÓRIA",ar:"أخطاء الذاكرة"},
+ u_zero:{pl:"zero",en:"zero",de:"null",fr:"zéro",es:"cero",pt:"zero",ar:"صفر"},
+ u_found:{pl:"WYKRYTO!",en:"FOUND!",de:"GEFUNDEN!",fr:"DÉTECTÉ !",es:"¡DETECTADO!",pt:"DETECTADO!",ar:"اكتُشف!"},
+ c_thr:{pl:"THROTTLING",en:"THROTTLING",de:"DROSSELUNG",fr:"THROTTLING",es:"THROTTLING",pt:"THROTTLING",ar:"الاختناق"},
+ u_thr:{pl:"spadek zegara",en:"clock drop",de:"Taktabfall",fr:"baisse d'horloge",es:"caída de reloj",pt:"queda de clock",ar:"انخفاض التردد"},
+ yes:{pl:"TAK",en:"YES",de:"JA",fr:"OUI",es:"SÍ",pt:"SIM",ar:"نعم"},
+ no:{pl:"NIE",en:"NO",de:"NEIN",fr:"NON",es:"NO",pt:"NÃO",ar:"لا"},
+ result_title:{pl:"WYNIK",en:"RESULT",de:"ERGEBNIS",fr:"RÉSULTAT",es:"RESULTADO",pt:"RESULTADO",ar:"النتيجة"},
+ pk_temp:{pl:"Temp. maks.:",en:"Max temp.:",de:"Max. Temp.:",fr:"Temp. max. :",es:"Temp. máx.:",pt:"Temp. máx.:",ar:"أقصى حرارة:"},
+ pk_pow:{pl:"Pobór maks.:",en:"Max power:",de:"Max. Verbrauch:",fr:"Conso. max. :",es:"Consumo máx.:",pt:"Consumo máx.:",ar:"أقصى طاقة:"},
+ pk_head:{pl:"Min. zapas:",en:"Min. margin:",de:"Min. Reserve:",fr:"Marge min. :",es:"Margen mín.:",pt:"Margem mín.:",ar:"أدنى هامش:"},
+ btn_report:{pl:"⬇ ZAPISZ RAPORT",en:"⬇ SAVE REPORT",de:"⬇ BERICHT SPEICHERN",fr:"⬇ ENREGISTRER LE RAPPORT",es:"⬇ GUARDAR INFORME",pt:"⬇ SALVAR RELATÓRIO",ar:"⬇ حفظ التقرير"},
+ term_lab:{pl:"PRZEBIEG TESTU",en:"TEST LOG",de:"TESTVERLAUF",fr:"JOURNAL DU TEST",es:"REGISTRO DE PRUEBA",pt:"REGISTRO DO TESTE",ar:"سجل الاختبار"},
+ termline_ready:{pl:"gotowy — wybierz test poniżej.",en:"ready — choose a test below.",de:"bereit — Test unten wählen.",fr:"prêt — choisissez un test ci-dessous.",es:"listo — elija una prueba abajo.",pt:"pronto — escolha um teste abaixo.",ar:"جاهز — اختر اختبارًا أدناه."},
+ btn_safe:{pl:"▶ HEALTH-CHECK (4 min)",en:"▶ HEALTH-CHECK (4 min)",de:"▶ HEALTH-CHECK (4 Min.)",fr:"▶ HEALTH-CHECK (4 min)",es:"▶ HEALTH-CHECK (4 min)",pt:"▶ HEALTH-CHECK (4 min)",ar:"▶ فحص سريع (4 دقائق)"},
+ btn_full:{pl:"⚡ PEŁNY STRES (15 min)",en:"⚡ FULL STRESS (15 min)",de:"⚡ VOLLLAST (15 Min.)",fr:"⚡ STRESS COMPLET (15 min)",es:"⚡ ESTRÉS COMPLETO (15 min)",pt:"⚡ ESTRESSE COMPLETO (15 min)",ar:"⚡ ضغط كامل (15 دقيقة)"},
+ btn_stop:{pl:"■ STOP",en:"■ STOP",de:"■ STOPP",fr:"■ STOP",es:"■ PARAR",pt:"■ PARAR",ar:"■ إيقاف"},
+ consent_h:{pl:"⚠️ Pełny stres — potwierdzenie",en:"⚠️ Full stress — confirmation",de:"⚠️ Volllast — Bestätigung",fr:"⚠️ Stress complet — confirmation",es:"⚠️ Estrés completo — confirmación",pt:"⚠️ Estresse completo — confirmação",ar:"⚠️ ضغط كامل — تأكيد"},
+ consent_p:{pl:"Pełny test obciąża kartę na maksimum przez ~15 minut (pełny pobór mocy, wysoka temperatura). Uruchamiaj tylko przy sprawnym chłodzeniu i dobrej wentylacji obudowy. Zamknij inne aplikacje 3D.",en:"The full test loads the card to the maximum for ~15 minutes (full power draw, high temperature). Run it only with proper cooling and good case airflow. Close other 3D apps.",de:"Der Volllasttest belastet die Karte ~15 Minuten lang maximal (voller Stromverbrauch, hohe Temperatur). Nur bei funktionierender Kühlung und guter Gehäusebelüftung ausführen. Schließen Sie andere 3D-Apps.",fr:"Le test complet sollicite la carte au maximum pendant ~15 minutes (pleine puissance, température élevée). À lancer uniquement avec un refroidissement correct et une bonne ventilation du boîtier. Fermez les autres applications 3D.",es:"La prueba completa exige la tarjeta al máximo durante ~15 minutos (consumo máximo, alta temperatura). Ejecútela solo con buena refrigeración y ventilación de la caja. Cierre otras apps 3D.",pt:"O teste completo exige a placa ao máximo por ~15 minutos (consumo máximo, alta temperatura). Execute apenas com boa refrigeração e ventilação do gabinete. Feche outros apps 3D.",ar:"يحمّل الاختبار الكامل البطاقة إلى أقصى حد لمدة ~15 دقيقة (استهلاك كامل للطاقة، حرارة عالية). شغّله فقط مع تبريد سليم وتهوية جيدة للصندوق. أغلق تطبيقات ثلاثية الأبعاد الأخرى."},
+ consent_chk:{pl:"Rozumiem i chcę uruchomić pełny test obciążeniowy.",en:"I understand and want to run the full stress test.",de:"Ich verstehe und möchte den Volllasttest starten.",fr:"Je comprends et souhaite lancer le test de stress complet.",es:"Entiendo y quiero ejecutar la prueba de estrés completa.",pt:"Entendo e quero executar o teste de estresse completo.",ar:"أفهم وأريد تشغيل اختبار الضغط الكامل."},
+ consent_go:{pl:"URUCHOM PEŁNY TEST",en:"RUN FULL TEST",de:"VOLLTEST STARTEN",fr:"LANCER LE TEST COMPLET",es:"EJECUTAR PRUEBA COMPLETA",pt:"EXECUTAR TESTE COMPLETO",ar:"تشغيل الاختبار الكامل"},
+ cancel:{pl:"Anuluj",en:"Cancel",de:"Abbrechen",fr:"Annuler",es:"Cancelar",pt:"Cancelar",ar:"إلغاء"},
+ close:{pl:"zamknij",en:"close",de:"schließen",fr:"fermer",es:"cerrar",pt:"fechar",ar:"إغلاق"},
+ nocard:{pl:"KARTA NIEWYKRYTA",en:"NO CARD DETECTED",de:"KEINE KARTE ERKANNT",fr:"AUCUNE CARTE DÉTECTÉE",es:"NO SE DETECTÓ TARJETA",pt:"NENHUMA PLACA DETECTADA",ar:"لم يتم اكتشاف بطاقة"},
+ nocard_name:{pl:"Nie wykryto karty NVIDIA",en:"No NVIDIA card detected",de:"Keine NVIDIA-Karte erkannt",fr:"Aucune carte NVIDIA détectée",es:"No se detectó tarjeta NVIDIA",pt:"Nenhuma placa NVIDIA detectada",ar:"لم يتم اكتشاف بطاقة NVIDIA"},
+ nocard_hint:{pl:"Nie wykryto karty NVIDIA — podłącz kartę i sterownik; test niedostępny.",en:"No NVIDIA card detected — connect the card and driver; test unavailable.",de:"Keine NVIDIA-Karte erkannt — Karte und Treiber anschließen; Test nicht verfügbar.",fr:"Aucune carte NVIDIA détectée — branchez la carte et le pilote ; test indisponible.",es:"No se detectó tarjeta NVIDIA — conecte la tarjeta y el controlador; prueba no disponible.",pt:"Nenhuma placa NVIDIA detectada — conecte a placa e o driver; teste indisponível.",ar:"لم يتم اكتشاف بطاقة NVIDIA — وصّل البطاقة والتعريف؛ الاختبار غير متاح."},
+ result:{pl:"WYNIK:",en:"RESULT:",de:"ERGEBNIS:",fr:"RÉSULTAT :",es:"RESULTADO:",pt:"RESULTADO:",ar:"النتيجة:"},
+ ok_short:{pl:"SPRAWNA",en:"HEALTHY",de:"IN ORDNUNG",fr:"SAINE",es:"CORRECTA",pt:"SAUDÁVEL",ar:"سليمة"},
+ bad_short:{pl:"BŁĄD",en:"ERROR",de:"FEHLER",fr:"ERREUR",es:"ERROR",pt:"ERRO",ar:"خطأ"},
+ ready:{pl:"GOTOWY",en:"READY",de:"BEREIT",fr:"PRÊT",es:"LISTO",pt:"PRONTO",ar:"جاهز"},
+ idle:{pl:"BEZCZYNNY",en:"IDLE",de:"INAKTIV",fr:"INACTIF",es:"INACTIVO",pt:"OCIOSO",ar:"خامل"},
+ run_safe:{pl:"HEALTH-CHECK",en:"HEALTH-CHECK",de:"HEALTH-CHECK",fr:"HEALTH-CHECK",es:"HEALTH-CHECK",pt:"HEALTH-CHECK",ar:"فحص سريع"},
+ run_full:{pl:"PEŁNY STRES",en:"FULL STRESS",de:"VOLLLAST",fr:"STRESS COMPLET",es:"ESTRÉS COMPLETO",pt:"ESTRESSE COMPLETO",ar:"ضغط كامل"},
+ test_vram:{pl:"TEST PAMIĘCI VRAM",en:"VRAM MEMORY TEST",de:"VRAM-SPEICHERTEST",fr:"TEST MÉMOIRE VRAM",es:"TEST DE MEMORIA VRAM",pt:"TESTE DE MEMÓRIA VRAM",ar:"اختبار ذاكرة VRAM"},
+ v_ok:{pl:"KARTA SPRAWNA",en:"CARD HEALTHY",de:"KARTE IN ORDNUNG",fr:"CARTE SAINE",es:"TARJETA CORRECTA",pt:"PLACA SAUDÁVEL",ar:"البطاقة سليمة"},
+ v_bad:{pl:"WYKRYTO BŁĄD",en:"ERROR DETECTED",de:"FEHLER ERKANNT",fr:"ERREUR DÉTECTÉE",es:"ERROR DETECTADO",pt:"ERRO DETECTADO",ar:"تم اكتشاف خطأ"},
+ vd_err:{pl:"błędy pamięci",en:"memory errors",de:"Speicherfehler",fr:"erreurs mémoire",es:"errores de memoria",pt:"erros de memória",ar:"أخطاء الذاكرة"},
+ vd_temp:{pl:"temp. maks.",en:"max temp.",de:"max. Temp.",fr:"temp. max.",es:"temp. máx.",pt:"temp. máx.",ar:"أقصى حرارة"},
+ vd_it:{pl:"iteracje",en:"iterations",de:"Durchläufe",fr:"itérations",es:"iteraciones",pt:"iterações",ar:"تكرارات"},
+ upd_ver:{pl:"Wersja",en:"Version",de:"Version",fr:"Version",es:"Versión",pt:"Versão",ar:"الإصدار"},
+ upd_check:{pl:"↻ sprawdź",en:"↻ check",de:"↻ prüfen",fr:"↻ vérifier",es:"↻ comprobar",pt:"↻ verificar",ar:"↻ تحقّق"},
+ upd_checking:{pl:"sprawdzam aktualizacje…",en:"checking for updates…",de:"suche nach Updates…",fr:"recherche de mises à jour…",es:"buscando actualizaciones…",pt:"procurando atualizações…",ar:"جارٍ التحقق من التحديثات…"},
+ upd_latest:{pl:"masz najnowszą wersję",en:"you have the latest version",de:"Sie haben die neueste Version",fr:"vous avez la dernière version",es:"tiene la última versión",pt:"você tem a versão mais recente",ar:"لديك أحدث إصدار"},
+ upd_avail:{pl:"Dostępna nowa wersja",en:"New version available",de:"Neue Version verfügbar",fr:"Nouvelle version disponible",es:"Nueva versión disponible",pt:"Nova versão disponível",ar:"يتوفر إصدار جديد"},
+ upd_btn:{pl:"⬆ Zaktualizuj do",en:"⬆ Update to",de:"⬆ Aktualisieren auf",fr:"⬆ Mettre à jour vers",es:"⬆ Actualizar a",pt:"⬆ Atualizar para",ar:"⬆ التحديث إلى"},
+ upd_dl:{pl:"Pobieram nową wersję…",en:"Downloading new version…",de:"Lade neue Version…",fr:"Téléchargement de la nouvelle version…",es:"Descargando nueva versión…",pt:"Baixando nova versão…",ar:"جارٍ تنزيل الإصدار الجديد…"},
+ upd_ready:{pl:"Gotowe — restartuję do nowej wersji…",en:"Done — restarting to the new version…",de:"Fertig — Neustart in die neue Version…",fr:"Terminé — redémarrage vers la nouvelle version…",es:"Listo — reiniciando a la nueva versión…",pt:"Pronto — reiniciando para a nova versão…",ar:"تم — إعادة التشغيل إلى الإصدار الجديد…"},
+ upd_starting:{pl:"Startuję aktualizację…",en:"Starting update…",de:"Starte Update…",fr:"Démarrage de la mise à jour…",es:"Iniciando actualización…",pt:"Iniciando atualização…",ar:"بدء التحديث…"},
+ upd_nocon:{pl:"⚠ brak połączenia z serwerem aktualizacji",en:"⚠ no connection to update server",de:"⚠ keine Verbindung zum Update-Server",fr:"⚠ pas de connexion au serveur de mise à jour",es:"⚠ sin conexión al servidor de actualización",pt:"⚠ sem conexão com o servidor de atualização",ar:"⚠ لا اتصال بخادم التحديث"},
+ fan_title:{pl:"WENTYLATORY",en:"FANS",de:"LÜFTER",fr:"VENTILATEURS",es:"VENTILADORES",pt:"VENTOINHAS",ar:"المراوح"},
+ fan_speed:{pl:"Prędkość",en:"Speed",de:"Drehzahl",fr:"Vitesse",es:"Velocidad",pt:"Velocidade",ar:"السرعة"},
+ fan_auto:{pl:"Auto",en:"Auto",de:"Auto",fr:"Auto",es:"Auto",pt:"Auto",ar:"تلقائي"},
+ fan_set:{pl:"Ustaw",en:"Set",de:"Setzen",fr:"Appliquer",es:"Aplicar",pt:"Aplicar",ar:"تعيين"},
+ fan_none:{pl:"Sterowanie wentylatorem niedostępne na tej karcie/sterowniku (lub brak uprawnień administratora).",en:"Fan control not available on this card/driver (or needs administrator rights).",de:"Lüftersteuerung auf dieser Karte/diesem Treiber nicht verfügbar (oder Administratorrechte nötig).",fr:"Contrôle du ventilateur indisponible sur cette carte/ce pilote (ou droits administrateur requis).",es:"Control del ventilador no disponible en esta tarjeta/controlador (o requiere permisos de administrador).",pt:"Controle da ventoinha indisponível nesta placa/driver (ou requer permissão de administrador).",ar:"التحكم في المروحة غير متاح على هذه البطاقة/التعريف (أو يتطلب صلاحيات المسؤول)."}
+};
+var LANG="pl";
+function t(k){var e=I18N[k];return e?(e[LANG]||e.en||e.pl||k):k;}
+function detectLang(){
+  var saved=null; try{saved=localStorage.getItem("rtxLang");}catch(e){}
+  if(saved&&I18N.subtitle[saved])return saved;
+  var navs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
+  for(var i=0;i<navs.length;i++){var c=(navs[i]||"").toLowerCase();
+    if(c.indexOf("pt")===0)return "pt";
+    var base=c.split("-")[0];
+    if(I18N.subtitle[base])return base;}
+  return "en";
+}
+function applyLang(code){
+  LANG=code; try{localStorage.setItem("rtxLang",code);}catch(e){}
+  var rtl=(code==="ar"); document.documentElement.lang=code; document.documentElement.dir=rtl?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n"); if(I18N[k])el.textContent=t(k);
+  });
+  // opcje selecta wizualizacji
+  var os=$("effSel").options; var omap={matrix:"opt_matrix",spectrum:"opt_spectrum",defrag:"opt_defrag",scan:"opt_scan"};
+  for(var i=0;i<os.length;i++){var kk=omap[os[i].value]; if(kk)os[i].textContent=t(kk);}
+  // podświetl aktywną flagę
+  document.querySelectorAll(".flag").forEach(function(f){
+    var on=f.getAttribute("data-lang")===code; f.style.filter=on?"none":"grayscale(1)"; f.style.opacity=on?"1":"0.6";
+  });
+  if(typeof updRender==="function")updRender(M._upd||{current:""});
+}
+/* ============================================================ */
+function gauge(gid,val,max,color){var g=$(gid),cx=60,cy=60,r=46,pct=Math.max(0,Math.min(1,val/max)),a=Math.PI-Math.PI*pct,x2=(cx+r*Math.cos(a)).toFixed(2),y2=(cy-r*Math.sin(a)).toFixed(2);g.innerHTML='<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+'" fill="none" stroke="#17202e" stroke-width="9"/><path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+x2+' '+y2+'" fill="none" stroke="'+color+'" stroke-width="9" style="filter:drop-shadow(0 0 5px '+color+')"/>';}
+
+/* visualizer */
+var VC=$("viz"),VX=VC.getContext("2d"),VW=0,VH=0,DPR=window.devicePixelRatio||1;
+function vizResize(){var w=VC.clientWidth,h=VC.clientHeight;if(!w||!h)return;VW=w;VH=h;VC.width=w*DPR;VC.height=h*DPR;VX.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener("resize",function(){vizResize();matrixInit();defragInit();});
+var dfCols=0,dfRows=0,dfCells=[],dfHead=0,dfPass=0;
+function defragInit(){var cell=20;dfCols=Math.max(8,Math.floor(VW/cell));dfRows=Math.max(5,Math.floor((VH-6)/cell));dfCells=new Array(dfCols*dfRows).fill(0);dfHead=0;dfPass=0;}
+function defragStep(active,speed,errs){var total=dfCols*dfRows;if(active){var adv=Math.max(1,Math.round(speed));for(var k=0;k<adv;k++){dfCells[dfHead%total]=(dfPass%2===0)?1:2;dfHead++;if(dfHead%total===0)dfPass++;}if(errs>0)for(var e=0;e<Math.min(errs,6);e++)dfCells[(Math.random()*total)|0]=3;}}
+function defragDraw(active){var cw=VW/dfCols,ch=(VH-4)/dfRows,pad=1.5;VX.clearRect(0,0,VW,VH);var total=dfCols*dfRows,headPos=dfHead%total;for(var i=0;i<total;i++){var r=(i/dfCols)|0,c=i%dfCols,x=c*cw+pad,y=r*ch+pad,w=cw-pad*2,h=ch-pad*2,col="#0d1826",glow=0,s=dfCells[i];if(s===1)col="#2bff88";else if(s===2)col="#00e6ff";else if(s===3){col="#ff3b4e";glow=1;}var dist=(i-headPos+total)%total;if(active&&dist<dfCols){col="#ffc23d";glow=1;}VX.fillStyle=col;if(glow){VX.shadowColor=col;VX.shadowBlur=10;}else VX.shadowBlur=0;VX.fillRect(x,y,w,h);VX.shadowBlur=0;VX.fillStyle="rgba(255,255,255,.07)";VX.fillRect(x,y,w,2);}}
+var mxCols=[],mxFont=15;
+function matrixInit(){var n=Math.floor(VW/mxFont)||1;mxCols=new Array(n).fill(0).map(function(){return Math.random()*VH/mxFont;});}
+var MXCH="01<>+*#%ABCDEF░▒▓";
+function matrixDraw(active,speed){VX.fillStyle="rgba(4,7,11,.12)";VX.fillRect(0,0,VW,VH);VX.font=mxFont+"px 'JetBrains Mono',monospace";var sp=0.4+speed*0.12;for(var i=0;i<mxCols.length;i++){var ch=MXCH[(Math.random()*MXCH.length)|0],x=i*mxFont,y=mxCols[i]*mxFont;VX.fillStyle=Math.random()<0.03?"#eafff2":"#2bff88";VX.shadowColor="#2bff88";VX.shadowBlur=6;VX.fillText(ch,x,y);VX.shadowBlur=0;if(y>VH&&Math.random()>0.975)mxCols[i]=0;else mxCols[i]+=active?sp:0.25;}}
+var scanPos=0;
+function scanDraw(active,speed){VX.clearRect(0,0,VW,VH);VX.fillStyle="#0e1b2b";for(var y=6;y<VH;y+=14)for(var x=6;x<VW;x+=14)VX.fillRect(x,y,2,2);scanPos=(scanPos+(active?(2+speed):0.6))%(VW+120);var g=VX.createLinearGradient(scanPos-120,0,scanPos,0);g.addColorStop(0,"rgba(0,230,255,0)");g.addColorStop(1,"rgba(0,230,255,.35)");VX.fillStyle=g;VX.fillRect(scanPos-120,0,120,VH);VX.fillStyle="#00e6ff";VX.shadowColor="#00e6ff";VX.shadowBlur=18;VX.fillRect(scanPos,0,2,VH);VX.shadowBlur=0;VX.fillStyle="rgba(43,255,136,.55)";for(var y2=10;y2<VH-10;y2+=14)for(var x2=10;x2<scanPos-6;x2+=14)if((x2*y2)%7===0)VX.fillRect(x2,y2,8,8);}
+var spBars=new Array(54).fill(0);
+function spectrumDraw(active){VX.clearRect(0,0,VW,VH);var gg=M.gpu||{},util=(gg.util||0)/100,pw=(gg.power||0)/((gg.power_limit)||320),n=spBars.length,bw=VW/n;for(var i=0;i<n;i++){var base=active?(0.25+util*0.7):0.09,target=Math.max(0.03,base*(0.5+Math.random()*0.9)*(1+pw*0.4));spBars[i]+=(target-spBars[i])*0.3;var h=spBars[i]*VH,x=i*bw,y=VH-h,g=VX.createLinearGradient(0,VH,0,y);g.addColorStop(0,"#0a4a3a");g.addColorStop(.6,"#2bff88");g.addColorStop(1,"#eafff2");VX.fillStyle=g;VX.shadowColor="#2bff88";VX.shadowBlur=8;VX.fillRect(x+1,y,bw-2,h);VX.shadowBlur=0;}}
+var eff="matrix",effManual=false;
+$("effSel").onchange=function(e){eff=e.target.value;effManual=true;if(eff==="matrix")matrixInit();if(eff==="defrag")defragInit();};
+function setEff(v){eff=v;$("effSel").value=v;if(v==="matrix")matrixInit();if(v==="defrag")defragInit();}
+function vizLoop(){if(VW===0)vizResize();var active=!!M.running,gg=M.gpu||{},bw=M.bandwidth||0,util=(gg.util||0),speed=active?(bw>0?Math.min(6,bw/120):Math.max(0.6,util/22)):0;if(eff==="defrag"){defragStep(active,speed*1.4,M.errors||0);defragDraw(active);}else if(eff==="matrix")matrixDraw(active,speed);else if(eff==="scan")scanDraw(active,speed);else spectrumDraw(active);requestAnimationFrame(vizLoop);}
+
+var shown=false,lastRun=false;
+function tick(){
+  fetch("api/metrics",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+    M=d;var g=d.gpu||{};
+    var noCard=!!g.err||!g.name||/brak karty/i.test(g.name||"")||(g.mem_total||0)<=0;
+    $("gname").textContent=g.name||"—";$("gpstate").textContent=g.pstate||"P?";$("gfan").textContent=Math.round(g.fan||0);$("gdrv").textContent=g.driver||"?";
+    var tot=g.mem_total||0,used=g.mem_used||0;
+    $("gvram").textContent=(tot/1024).toFixed(0)+" GB";
+    $("vfill").style.width=(tot?used/tot*100:0)+"%";
+    $("vtxt").textContent=(used/1024).toFixed(1)+" / "+(tot/1024).toFixed(1)+" GB ("+(tot?Math.round(used/tot*100):0)+"%)";
+    $("vused").textContent=(used/1024).toFixed(1)+" GB";$("vtotal").textContent=(tot/1024).toFixed(1)+" GB";$("vmid").textContent="karta "+(tot/1024).toFixed(0)+" GB";
+    $("plim").textContent=Math.round(g.power_limit||0);
+    var temp=g.temp||0,pow=g.power||0,util=g.util||0,clk=g.clk_sm||0;
+    gauge("gg-temp",temp,100,temp>83?"#ff3b4e":temp>72?"#ffc23d":"#2bff88");
+    gauge("gg-pow",pow,g.power_limit||320,"#00e6ff");gauge("gg-util",util,100,"#2bff88");gauge("gg-clk",clk,3000,"#00e6ff");
+    $("vtemp").textContent=Math.round(temp);$("vpow").textContent=Math.round(pow);$("vutil").textContent=Math.round(util);$("vclk").textContent=Math.round(clk);
+    var L=d.limits||{target:83,slowdown:96,shutdown:100},lo=30,hi=L.shutdown||100,span=Math.max(1,hi-lo),cPct=(L.target-lo)/span*100,sPct=(L.slowdown-lo)/span*100;
+    $("tfill").style.background="linear-gradient(90deg,#0a3a2a 0%,#2bff88 "+(cPct*0.55).toFixed(0)+"%,#ffc23d "+cPct.toFixed(0)+"%,#ffc23d "+(sPct-5).toFixed(0)+"%,#ff3b4e "+sPct.toFixed(0)+"%,#7a0f18 100%)";
+    $("tmark").style.left=Math.max(0,Math.min(100,(temp-lo)/span*100))+"%";
+    $("tlc").textContent="cel "+L.target+"°";$("tls").textContent="slow "+L.slowdown+"°";$("tlx").textContent="stop "+L.shutdown+"°";
+    var hr=(d.headroom!=null)?d.headroom:(L.slowdown-temp),hrEl=$("theadroom");hrEl.textContent=Math.round(hr)+" °C";hrEl.style.color=(hr<10)?"var(--red)":(hr<25?"var(--amber)":"var(--green)");
+    $("cbw").textContent=(d.bandwidth||0).toFixed(0);$("cit").textContent=d.iters||0;
+    var ce=$("cerr");ce.textContent=d.errors||0;ce.className="v "+((d.errors>0)?"bad":"ok");$("cerru").textContent=(d.errors>0)?t("u_found"):t("u_zero");
+    var ct=$("cthr");ct.textContent=g.throttling?t("yes"):t("no");ct.className="v "+(g.throttling?"bad":"ok");
+    renderFans(d);
+    $("pkt").textContent=(d.peak_temp||0).toFixed(0)+" °C";$("pkp").textContent=(d.peak_power||0).toFixed(0)+" W";$("pkh").textContent=(d.min_headroom!=null)?(d.min_headroom.toFixed(0)+" °C"):"—";
+    $("termline").textContent=d.last||"—";
+    lastRun=d.running;
+    var dot=$("dot"),stt=$("stt"),sub=$("sttsub"),vl=$("vizlabel");
+    if(d.running){dot.className="dot live";stt.textContent=(d.mode==="full")?t("run_full"):t("run_safe");vl.textContent=t("test_vram");
+      var s=Math.floor(d.elapsed),mm=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+      sub.textContent="  "+mm+":"+ss+(d.duration>0?(" / "+String(Math.floor(d.duration/60)).padStart(2,'0')+":00"):"");
+      $("bSafe").disabled=true;$("bFull").disabled=true;$("bStop").disabled=false;$("bRep").disabled=true;shown=false;
+    }else if(noCard){dot.className="dot";sub.textContent="";stt.textContent=t("nocard");vl.textContent=t("nocard");
+      $("gname").textContent=t("nocard_name");$("termline").textContent=t("nocard_hint");
+      $("bSafe").disabled=true;$("bFull").disabled=true;$("bStop").disabled=true;$("bRep").disabled=true;
+    }else{dot.className="dot";sub.textContent="";stt.textContent=d.verdict?(t("result")+" "+(d.verdict==="OK"?t("ok_short"):t("bad_short"))):t("ready");vl.textContent=d.verdict?(t("result")+" "+d.verdict):t("idle");
+      $("bSafe").disabled=false;$("bFull").disabled=false;$("bStop").disabled=true;$("bRep").disabled=!d.verdict;
+      if(d.verdict&&!shown)showVerdict(d.verdict,d);}
+  }).catch(function(){});
+}
+function showVerdict(v,d){shown=true;var el=$("verdict");el.style.display="flex";el.className="ov verd"+(v==="OK"?"":" fail");$("vbig").textContent=v==="OK"?t("v_ok"):t("v_bad");$("vd").textContent=t("vd_err")+": "+(d.errors||0)+"  ·  "+t("vd_temp")+": "+(d.peak_temp||0).toFixed(0)+"°C  ·  "+t("vd_it")+": "+(d.iters||0);}
+function post(p,b){fetch(p,{method:"POST",body:JSON.stringify(b||{})}).catch(function(){});}
+function saveReport(){window.open("api/report","_blank");}
+$("bSafe").onclick=function(){shown=false;$("verdict").style.display="none";post("api/start",{mode:"safe"});};
+$("bFull").onclick=function(){$("consentChk").checked=false;$("consentGo").disabled=true;$("consent").style.display="flex";};
+$("consentChk").onchange=function(e){$("consentGo").disabled=!e.target.checked;};
+$("consentNo").onclick=function(){$("consent").style.display="none";};
+$("consentGo").onclick=function(){$("consent").style.display="none";shown=false;$("verdict").style.display="none";post("api/start",{mode:"full"});};
+$("bStop").onclick=function(){post("api/stop",{});};
+$("bRep").onclick=saveReport;$("vRep").onclick=saveReport;$("vClose").onclick=function(){$("verdict").style.display="none";};
+
+/* ---------- WENTYLATORY ---------- */
+function renderFans(d){
+  var f=(d&&d.fan)||{},infoEl=$("fanInfo"),ctrl=$("fanCtrl"),none=$("fanNone");
+  var sp=(f.speeds&&f.speeds.length)?f.speeds:((d&&d.gpu&&d.gpu.fan!=null)?[d.gpu.fan]:[]);
+  infoEl.textContent=sp.length?("· "+sp.length+"× · "+sp.map(function(x){return Math.round(x)+"%";}).join(" / ")):"";
+  if(f.controllable){ctrl.style.display="flex";none.style.display="none";}
+  else{ctrl.style.display="none";none.style.display=(d&&d.gpu&&!d.gpu.err&&(d.gpu.mem_total>0))?"block":"none";}
+}
+function fanSyncUI(){var a=$("fanAuto").checked;$("fanRange").disabled=a;$("fanSet").disabled=a;}
+$("fanAuto").onchange=function(){fanSyncUI();if($("fanAuto").checked)post("api/fan/set",{auto:true});};
+$("fanRange").oninput=function(){$("fanVal").textContent=$("fanRange").value+"%";};
+$("fanSet").onclick=function(){fetch("api/fan/set",{method:"POST",body:JSON.stringify({speed:parseInt($("fanRange").value,10)})}).then(function(r){return r.json();}).then(function(r){if(!r.ok){$("fanNone").style.display="block";$("fanCtrl").style.display="none";}}).catch(function(){});};
+
+/* ---------- AUTO-AKTUALIZACJA (UI) ---------- */
+function updRender(u){
+  if(!u)return; M._upd=u;
+  var ver=u.current||"—";
+  var vc=$("verChip"); if(vc)vc.textContent="v"+ver;
+  $("updCur").textContent=ver;
+  var bar=$("updBar"),msg=$("updMsg"),btn=$("updBtn"),prog=$("updProg"),fill=$("updProgFill");
+  // pasek pokazuje się TYLKO gdy jest aktualizacja / pobieranie; gdy masz najnowszą = schowany
+  if(u.state==="downloading"){bar.style.display="flex";prog.style.display="inline-block";fill.style.width=(u.progress||0)+"%";msg.textContent=t("upd_dl")+" "+(u.progress||0)+"%";msg.style.color="#2bff88";btn.style.display="none";return;}
+  if(u.state==="ready"){bar.style.display="flex";prog.style.display="inline-block";fill.style.width="100%";msg.textContent=t("upd_ready");msg.style.color="#2bff88";btn.style.display="none";return;}
+  prog.style.display="none";
+  if(u.available){bar.style.display="flex";msg.textContent=t("upd_avail")+" v"+u.latest+(u.notes?(" — "+u.notes):"");msg.style.color="#2bff88";btn.style.display="inline-block";btn.textContent=t("upd_btn")+" v"+u.latest;return;}
+  // najnowsza wersja / w trakcie sprawdzania / błąd połączenia → NIE zajmuj miejsca
+  bar.style.display="none";btn.style.display="none";
+}
+function updPoll(){fetch("api/update",{cache:"no-store"}).then(function(r){return r.json();}).then(updRender).catch(function(){});}
+$("updBtn").onclick=function(){post("api/update/apply",{});$("updBtn").style.display="none";$("updMsg").textContent=t("upd_starting");$("updMsg").style.color="#2bff88";setTimeout(updPoll,400);};
+$("updCheck").onclick=function(e){e.preventDefault();$("updMsg").textContent=t("upd_checking");$("updMsg").style.color="#6d7f97";fetch("api/update/check",{method:"POST"}).then(function(r){return r.json();}).then(updRender).catch(function(){$("updMsg").textContent=t("upd_nocon");$("updMsg").style.color="#ffc23d";});};
+
+/* ---------- JĘZYK (flagi + auto-detekcja) ---------- */
+document.querySelectorAll(".flag").forEach(function(f){f.onclick=function(){applyLang(f.getAttribute("data-lang"));};});
+applyLang(detectLang());
+fanSyncUI();updPoll();setInterval(updPoll,1500);
+vizResize();defragInit();matrixInit();vizLoop();setInterval(tick,900);tick();
+</script>
+</body>
+</html>

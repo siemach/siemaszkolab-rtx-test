@@ -1,0 +1,92 @@
+name: Build & Sign Release
+
+# Builds the Windows .exe on a clean GitHub runner and (once SignPath is
+# approved and configured) submits it to SignPath for code signing, then
+# attaches the signed .exe to the GitHub Release.
+#
+# Works BEFORE SignPath approval too: with no SignPath secret set, it still
+# builds and attaches the UNSIGNED .exe, so releases always have a download.
+#
+# After SignPath Foundation approves the project, set in the repo:
+#   - Secret   SIGNPATH_API_TOKEN   (from SignPath)
+#   - Variable SIGNPATH_ORG_ID      (your SignPath organization id)
+# and adjust project-slug / signing-policy-slug below to match SignPath.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install build deps
+        run: pip install -r requirements.txt
+      - name: Fetch memtest_vulkan (Apache-2.0, not committed)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/GpuZelenograd/memtest_vulkan/releases/latest/download/memtest_vulkan_win64.zip" -OutFile mt.zip
+          Expand-Archive mt.zip -DestinationPath . -Force
+          if (!(Test-Path memtest_vulkan.exe)) { throw "memtest_vulkan.exe missing after unzip" }
+      - name: Build one-file .exe
+        run: >
+          pyinstaller --onefile --noconsole --noupx
+          --name "SiemaszkoLab-RTX-Test" --icon avatar.ico --version-file version_info.txt
+          --add-data "index.html;." --add-data "memtest_vulkan.exe;." server.py
+      - name: Upload unsigned artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: dist/SiemaszkoLab-RTX-Test.exe
+
+  sign-and-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Is SignPath configured?
+        id: cfg
+        env:
+          T: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if [ -n "$T" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "ready=no" >> "$GITHUB_OUTPUT"; fi
+
+      # --- SIGNED path (after SignPath approval) ---
+      - name: Submit signing request to SignPath
+        if: steps.cfg.outputs.ready == 'yes'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: siemaszkolab-rtx-test
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # --- UNSIGNED fallback (before approval) ---
+      - name: Download unsigned artifact
+        if: steps.cfg.outputs.ready != 'yes'
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-exe
+          path: signed
+
+      - name: Attach .exe to the GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: signed/SiemaszkoLab-RTX-Test.exe
