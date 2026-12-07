@@ -32,8 +32,9 @@ Requirements: Python 3.11 (3.12 is avoided intentionally).
 
 ```bat
 pip install -r requirements.txt
-curl -L -o memtest_vulkan.zip https://github.com/GpuZelenograd/memtest_vulkan/releases/latest/download/memtest_vulkan_win64.zip
-tar -xf memtest_vulkan.zip memtest_vulkan.exe
+REM download the Windows build of memtest_vulkan and save it as memtest_vulkan.exe
+REM (from https://github.com/GpuZelenograd/memtest_vulkan/releases ; the *.exe asset)
+gh release download --repo GpuZelenograd/memtest_vulkan --pattern "*.exe" --output memtest_vulkan.exe
 pyinstaller --onefile --noconsole --noupx ^
   --name "SiemaszkoLab-RTX-Test" --icon avatar.ico --version-file version_info.txt ^
   --add-data "index.html;." --add-data "memtest_vulkan.exe;." server.py

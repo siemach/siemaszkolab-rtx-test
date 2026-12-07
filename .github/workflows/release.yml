@@ -34,10 +34,11 @@ jobs:
         run: pip install -r requirements.txt
       - name: Fetch memtest_vulkan (Apache-2.0, not committed)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          Invoke-WebRequest -Uri "https://github.com/GpuZelenograd/memtest_vulkan/releases/latest/download/memtest_vulkan_win64.zip" -OutFile mt.zip
-          Expand-Archive mt.zip -DestinationPath . -Force
-          if (!(Test-Path memtest_vulkan.exe)) { throw "memtest_vulkan.exe missing after unzip" }
+          gh release download --repo GpuZelenograd/memtest_vulkan --pattern "*.exe" --output memtest_vulkan.exe --clobber
+          if (!(Test-Path memtest_vulkan.exe)) { throw "memtest_vulkan.exe missing after download" }
       - name: Build one-file .exe
         run: >
           pyinstaller --onefile --noconsole --noupx

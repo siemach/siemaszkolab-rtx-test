@@ -10,8 +10,7 @@ python -m pip install -r requirements.txt || (echo [BLAD] pip/python? & pause & 
 
 if not exist memtest_vulkan.exe (
   echo [2/3] Pobieram memtest_vulkan ^(Apache-2.0^)...
-  curl -L -o memtest_vulkan.zip https://github.com/GpuZelenograd/memtest_vulkan/releases/latest/download/memtest_vulkan_win64.zip || (echo [BLAD] pobieranie & pause & exit /b 1)
-  tar -xf memtest_vulkan.zip memtest_vulkan.exe
+  gh release download --repo GpuZelenograd/memtest_vulkan --pattern "*.exe" --output memtest_vulkan.exe || (echo [BLAD] pobierz recznie memtest_vulkan .exe z github.com/GpuZelenograd/memtest_vulkan/releases i zapisz jako memtest_vulkan.exe & pause & exit /b 1)
 )
 
 echo [3/3] Buduje SiemaszkoLab-RTX-Test.exe ...
