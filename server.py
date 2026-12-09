@@ -2,7 +2,7 @@
 # SiemaszkoLab RTX Diag - KLIENT. Test sprawnosci karty GPU dla klientow serwisu.
 # Windows: memtest_vulkan.exe (test integralnosci VRAM + obciazenie). Linux: binarka z toolkitu.
 # Uruchamia lokalny serwer, otwiera przegladarke z panelem, generuje raport HTML.
-import json, os, re, subprocess, threading, time, signal, sys, html, webbrowser, platform, datetime
+import json, os, re, subprocess, threading, time, signal, sys, html, webbrowser, platform, datetime, atexit
 import urllib.request, hashlib, tempfile, ctypes
 
 # ---------- BRANDING (edytuj pod siebie) ----------
@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.3"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.4"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -199,6 +199,96 @@ def fan_set(speed=None, auto=False):
         return (True, "") if ok_any else (False, "karta nie pozwala ustawić wentylatora")
     except Exception as e:
         return False, str(e)[:160]
+
+# ---------- ZEGARY / OC (offsety rdzeń + pamięć przez NVML, R510+) ----------
+def _clock_syms():
+    """Zwróć lib NVML z gotowymi sygnaturami offsetów, albo None gdy brak wsparcia."""
+    if not _nvml_load():
+        return None
+    lib = _NVML["lib"]
+    if not hasattr(lib, "nvmlDeviceSetGpcClkVfOffset"):
+        return None
+    try:
+        lib.nvmlDeviceSetGpcClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        lib.nvmlDeviceGetGpcClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+        if hasattr(lib, "nvmlDeviceSetMemClkVfOffset"):
+            lib.nvmlDeviceSetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        if hasattr(lib, "nvmlDeviceGetMemClkVfOffset"):
+            lib.nvmlDeviceGetMemClkVfOffset.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+    except Exception:
+        return None
+    return lib
+
+_CLK_APPLIED = {"core": 0, "mem": 0, "touched": False}
+
+def clock_info():
+    lib = _clock_syms()
+    if lib is None:
+        return {"available": False, "admin": _is_admin(), "core": 0, "mem": 0}
+    h = _NVML["h"]; core = 0; mem = 0
+    try:
+        v = ctypes.c_int(0)
+        if lib.nvmlDeviceGetGpcClkVfOffset(h, ctypes.byref(v)) == 0: core = v.value
+    except Exception: pass
+    try:
+        if hasattr(lib, "nvmlDeviceGetMemClkVfOffset"):
+            v = ctypes.c_int(0)
+            if lib.nvmlDeviceGetMemClkVfOffset(h, ctypes.byref(v)) == 0: mem = v.value
+    except Exception: pass
+    cmn, cmx, mmn, mmx = -500, 1500, -2000, 4000   # bezpieczne domyślne zakresy
+    try:
+        if hasattr(lib, "nvmlDeviceGetGpcClkMinMaxVfOffset"):
+            lib.nvmlDeviceGetGpcClkMinMaxVfOffset.argtypes=[ctypes.c_void_p,ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int)]
+            a=ctypes.c_int(0); b=ctypes.c_int(0)
+            if lib.nvmlDeviceGetGpcClkMinMaxVfOffset(h,ctypes.byref(a),ctypes.byref(b))==0: cmn,cmx=a.value,b.value
+        if hasattr(lib, "nvmlDeviceGetMemClkMinMaxVfOffset"):
+            lib.nvmlDeviceGetMemClkMinMaxVfOffset.argtypes=[ctypes.c_void_p,ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int)]
+            a=ctypes.c_int(0); b=ctypes.c_int(0)
+            if lib.nvmlDeviceGetMemClkMinMaxVfOffset(h,ctypes.byref(a),ctypes.byref(b))==0: mmn,mmx=a.value,b.value
+    except Exception: pass
+    return {"available": True, "admin": _is_admin(), "core": core, "mem": mem,
+            "core_min": cmn, "core_max": cmx, "mem_min": mmn, "mem_max": mmx}
+
+_CLK_CACHE = {"ts": 0.0, "data": None}
+def clock_info_cached():
+    if _CLK_CACHE["data"] and (time.time()-_CLK_CACHE["ts"] < 3):
+        return _CLK_CACHE["data"]
+    d = clock_info(); _CLK_CACHE.update(ts=time.time(), data=d); return d
+
+def clock_set(core=None, mem=None):
+    if not _is_admin():
+        return False, "ADMIN"
+    lib = _clock_syms()
+    if lib is None:
+        return False, "Sterownik/karta nie wspiera offsetów zegara (wymaga nowszego sterownika NVIDIA)."
+    h = _NVML["h"]
+    try:
+        if core is not None:
+            if lib.nvmlDeviceSetGpcClkVfOffset(h, int(core)) != 0:
+                return False, "Karta odrzuciła offset rdzenia."
+            _CLK_APPLIED["core"] = int(core); _CLK_APPLIED["touched"] = True
+        if mem is not None and hasattr(lib, "nvmlDeviceSetMemClkVfOffset"):
+            if lib.nvmlDeviceSetMemClkVfOffset(h, int(mem)) != 0:
+                return False, "Karta odrzuciła offset pamięci."
+            _CLK_APPLIED["mem"] = int(mem); _CLK_APPLIED["touched"] = True
+        _CLK_CACHE["ts"] = 0.0
+        return True, ""
+    except Exception as e:
+        return False, str(e)[:160]
+
+def _clock_safety_reset():
+    """Przy zamknięciu apki zeruj offsety — żeby zły OC nie został na karcie."""
+    if _CLK_APPLIED.get("touched") and (_CLK_APPLIED.get("core") or _CLK_APPLIED.get("mem")):
+        try:
+            lib = _clock_syms()
+            if lib is not None:
+                h = _NVML["h"]
+                lib.nvmlDeviceSetGpcClkVfOffset(h, 0)
+                if hasattr(lib, "nvmlDeviceSetMemClkVfOffset"):
+                    lib.nvmlDeviceSetMemClkVfOffset(h, 0)
+        except Exception:
+            pass
+atexit.register(_clock_safety_reset)
 
 def xid_count():
     if IS_WIN: return 0
@@ -475,7 +565,7 @@ class Handler(BaseHTTPRequestHandler):
                 "peak_temp": s["peak_temp"], "peak_power": s["peak_power"],
                 "min_headroom": (s["min_headroom"] if s["min_headroom"]<900 else None),
                 "brand": BRAND, "contact": CONTACT, "tagline": TAGLINE, "ts": time.time(),
-                "fan": fan_info_cached(),
+                "fan": fan_info_cached(), "clk": clock_info_cached(),
             }))
         if self.path.startswith("/api/update"):
             with LOCK: u = dict(UPDATE)
@@ -511,6 +601,15 @@ class Handler(BaseHTTPRequestHandler):
             try: d = json.loads(self.rfile.read(ln) or b"{}")
             except Exception: d = {}
             ok, err = fan_set(speed=d.get("speed"), auto=bool(d.get("auto")))
+            return self._send(200, json.dumps({"ok": ok, "error": err}))
+        if self.path.startswith("/api/clocks/set"):
+            ln = int(self.headers.get("Content-Length", "0") or "0")
+            try: d = json.loads(self.rfile.read(ln) or b"{}")
+            except Exception: d = {}
+            ok, err = clock_set(core=d.get("core"), mem=d.get("mem"))
+            return self._send(200, json.dumps({"ok": ok, "error": err}))
+        if self.path.startswith("/api/clocks/reset"):
+            ok, err = clock_set(core=0, mem=0)
             return self._send(200, json.dumps({"ok": ok, "error": err}))
         return self._send(404, "{}")
 
