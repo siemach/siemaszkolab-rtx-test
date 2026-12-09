@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.2"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.3"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -133,8 +133,17 @@ def _nvml_load():
     except Exception as e:
         _NVML.update(lib=False, ok=False, err=str(e)); return False
 
+def _is_admin():
+    """Czy proces ma prawa administratora (Win). Sterowanie went/zegarami tego wymaga."""
+    if not IS_WIN:
+        return True
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
 def fan_info():
-    """{speeds:[%...], count, controllable}. Odczyt z nvidia-smi, sterowalność z NVML."""
+    """{speeds:[%...], count, controllable, admin}. Odczyt z nvidia-smi, sterowalność z NVML."""
     speeds = []
     try:
         out = subprocess.check_output(["nvidia-smi", "-i", "0", "-q", "-d", "FAN"], text=True, timeout=5, **_NOWIN)
@@ -154,7 +163,8 @@ def fan_info():
                         speeds.append(sp.value)
             except Exception:
                 pass
-    return {"speeds": speeds, "count": (len(speeds) or _NVML.get("nfans", 0)), "controllable": controllable}
+    return {"speeds": speeds, "count": (len(speeds) or _NVML.get("nfans", 0)),
+            "controllable": controllable, "admin": _is_admin()}
 
 _FAN_CACHE = {"ts": 0.0, "data": None}
 def fan_info_cached():
@@ -163,6 +173,8 @@ def fan_info_cached():
     d = fan_info(); _FAN_CACHE.update(ts=time.time(), data=d); return d
 
 def fan_set(speed=None, auto=False):
+    if not _is_admin():
+        return False, "ADMIN"
     if not _nvml_load():
         return False, _NVML.get("err", "NVML niedostępne")
     lib = _NVML["lib"]; h = _NVML["h"]; n = _NVML["nfans"]
@@ -348,34 +360,48 @@ def _spawn_swapper(newexe):
                           error="Auto-podmiana działa tylko w wersji .exe (tu uruchomiono skrypt).")
         return False
     target = sys.executable
-    pid = os.getpid()
     tmp = tempfile.gettempdir()
     bat = os.path.join(tmp, "rtxdiag_update.bat")
     log = os.path.join(tmp, "rtxdiag_update.log")
+    # Onefile PyInstaller = DWA procesy (bootloader-rodzic + dziecko). Plik .exe
+    # trzyma RODZIC, więc czekanie na PID dziecka zawieszało podmianę w kółko.
+    # Pewny wzorzec: próbuj przenieść nowy plik w pętli, aż stary się ZWOLNI
+    # (oba procesy padną) — z limitem prób, żeby nic nie wisiało w nieskończoność.
     script = (
         "@echo off\r\n"
+        "setlocal enableextensions enabledelayedexpansion\r\n"
         "chcp 65001 >nul\r\n"
-        f'echo [update] czekam az zamknie sie stara wersja PID {pid} > "{log}"\r\n'
-        ":wait\r\n"
-        f'tasklist /FI "PID eq {pid}" 2>nul | find "{pid}" >nul\r\n'
-        "if not errorlevel 1 (\r\n"
-        "  ping -n 2 127.0.0.1 >nul\r\n"
-        "  goto wait\r\n"
-        ")\r\n"
-        f'echo [update] podmieniam plik >> "{log}"\r\n'
-        f'move /Y "{newexe}" "{target}" >> "{log}" 2>&1\r\n'
-        "if errorlevel 1 (\r\n"
-        f'  copy /Y "{newexe}" "{target}" >> "{log}" 2>&1\r\n'
-        ")\r\n"
-        f'echo [update] uruchamiam nowa wersje >> "{log}"\r\n'
-        f'start "" "{target}"\r\n'
-        'del "%~f0"\r\n'
+        f'set "NEW={newexe}"\r\n'
+        f'set "DST={target}"\r\n'
+        f'set "LOG={log}"\r\n'
+        'echo [update] start > "%LOG%"\r\n'
+        "set /a N=0\r\n"
+        ":retry\r\n"
+        "ping -n 2 127.0.0.1 >nul\r\n"
+        'move /Y "%NEW%" "%DST%" >> "%LOG%" 2>&1\r\n'
+        "if not errorlevel 1 goto done\r\n"
+        "set /a N+=1\r\n"
+        'echo [update] plik zajety, proba !N! >> "%LOG%"\r\n'
+        "if !N! GEQ 90 goto giveup\r\n"
+        "goto retry\r\n"
+        ":giveup\r\n"
+        'copy /Y "%NEW%" "%DST%" >> "%LOG%" 2>&1\r\n'
+        ":done\r\n"
+        'echo [update] uruchamiam nowa wersje >> "%LOG%"\r\n'
+        'start "" "%DST%"\r\n'
+        'del "%NEW%" >nul 2>&1\r\n'
+        'del "%~f0" >nul 2>&1\r\n'
     )
     with open(bat, "w", encoding="utf-8") as f:
         f.write(script)
-    flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
-    subprocess.Popen(["cmd", "/c", bat], creationflags=flags, close_fds=True)
-    threading.Timer(1.2, lambda: os._exit(0)).start()   # daj HTTP odpowiedzi dojść, potem wyjdź
+    # ukryte okno (żeby nie wyskakiwał czarny cmd) + własna grupa procesów,
+    # żeby pośrednik przeżył zamknięcie apki.
+    kw = {"close_fds": True,
+          "creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+    if "startupinfo" in _NOWIN:
+        kw["startupinfo"] = _NOWIN["startupinfo"]
+    subprocess.Popen(["cmd", "/c", bat], **kw)
+    threading.Timer(1.0, lambda: os._exit(0)).start()   # daj HTTP odpowiedzi dojść, potem wyjdź
     return True
 
 def apply_update():

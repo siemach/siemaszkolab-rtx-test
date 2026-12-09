@@ -15,7 +15,10 @@
   html,body{margin:0;height:100%;}
   body{background:radial-gradient(1200px 600px at 20% -10%,#0d1a2b 0,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#0a1420 0,transparent 55%),var(--bg);color:var(--ink);font-family:"JetBrains Mono",ui-monospace,monospace;padding:14px;overflow:hidden;}
   .wrap{max-width:1680px;margin:0 auto;height:calc(100vh - 28px);display:flex;flex-direction:column;gap:12px;}
-  header{display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 20px;}
+  header{display:flex;align-items:center;gap:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px 20px;-webkit-app-region:drag;cursor:grab;}
+  header:active{cursor:grabbing;}
+  /* elementy interaktywne w nagłówku muszą dać się klikać, więc nie przeciągają okna */
+  header .flag,header a,header button,header input,header select{-webkit-app-region:no-drag;}
   .brand{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:3px;font-size:22px;}
   .brand b{color:var(--green);text-shadow:var(--glow) var(--green);}
   .subt{font-family:Orbitron,sans-serif;letter-spacing:3px;color:var(--cyan);font-size:11px;text-shadow:var(--glow) var(--cyan);}
@@ -156,7 +159,8 @@
           <span id="fanVal" style="min-width:42px;text-align:right;font-weight:700">50%</span>
           <button class="act" id="fanSet" disabled style="padding:6px 14px" data-i18n="fan_set">Ustaw</button>
         </div>
-        <div id="fanNone" style="display:none;font-size:12px;color:var(--amber);margin-top:6px" data-i18n="fan_none">Sterowanie wentylatorem niedostępne na tej karcie/sterowniku (lub brak uprawnień administratora).</div>
+        <div id="fanNone" style="display:none;font-size:12px;color:var(--amber);margin-top:6px" data-i18n="fan_none">Sterowanie wentylatorem niedostępne na tej karcie/sterowniku.</div>
+        <div id="fanAdmin" style="display:none;font-size:12px;color:var(--amber);margin-top:6px" data-i18n="fan_admin">Aby zmieniać prędkość wentylatorów, uruchom aplikację jako Administrator (prawy klik na plik → „Uruchom jako administrator").</div>
       </div>
     </div>
 
@@ -167,13 +171,13 @@
         <div class="stat"><div class="k" data-i18n="c_err">BŁĘDY PAMIĘCI</div><div class="v ok" id="cerr">0</div><div class="u" id="cerru" data-i18n="u_zero">zero</div></div>
         <div class="stat"><div class="k" data-i18n="c_thr">THROTTLING</div><div class="v ok" id="cthr">NIE</div><div class="u" data-i18n="u_thr">spadek zegara</div></div>
       </div>
-      <div class="panel" style="flex:1"><h3 data-i18n="result_title">WYNIK</h3>
-        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;font-size:13px;color:var(--dim)">
+      <div class="panel"><h3 data-i18n="result_title">WYNIK</h3>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)">
           <div><span data-i18n="pk_temp">Temp. maks.:</span> <b id="pkt" style="color:var(--ink)">—</b></div>
           <div><span data-i18n="pk_pow">Pobór maks.:</span> <b id="pkp" style="color:var(--ink)">—</b></div>
           <div><span data-i18n="pk_head">Min. zapas:</span> <b id="pkh" style="color:var(--ink)">—</b></div>
         </div>
-        <button class="act rep" id="bRep" disabled data-i18n="btn_report">⬇ ZAPISZ RAPORT</button>
+        <button class="act rep" id="bRep" disabled data-i18n="btn_report" style="margin-top:8px">⬇ ZAPISZ RAPORT</button>
       </div>
     </div>
   </div>
@@ -286,7 +290,8 @@ var I18N={
  fan_speed:{pl:"Prędkość",en:"Speed",de:"Drehzahl",fr:"Vitesse",es:"Velocidad",pt:"Velocidade",ar:"السرعة"},
  fan_auto:{pl:"Auto",en:"Auto",de:"Auto",fr:"Auto",es:"Auto",pt:"Auto",ar:"تلقائي"},
  fan_set:{pl:"Ustaw",en:"Set",de:"Setzen",fr:"Appliquer",es:"Aplicar",pt:"Aplicar",ar:"تعيين"},
- fan_none:{pl:"Sterowanie wentylatorem niedostępne na tej karcie/sterowniku (lub brak uprawnień administratora).",en:"Fan control not available on this card/driver (or needs administrator rights).",de:"Lüftersteuerung auf dieser Karte/diesem Treiber nicht verfügbar (oder Administratorrechte nötig).",fr:"Contrôle du ventilateur indisponible sur cette carte/ce pilote (ou droits administrateur requis).",es:"Control del ventilador no disponible en esta tarjeta/controlador (o requiere permisos de administrador).",pt:"Controle da ventoinha indisponível nesta placa/driver (ou requer permissão de administrador).",ar:"التحكم في المروحة غير متاح على هذه البطاقة/التعريف (أو يتطلب صلاحيات المسؤول)."}
+ fan_none:{pl:"Sterowanie wentylatorem niedostępne na tej karcie/sterowniku.",en:"Fan control not available on this card/driver.",de:"Lüftersteuerung auf dieser Karte/diesem Treiber nicht verfügbar.",fr:"Contrôle du ventilateur indisponible sur cette carte/ce pilote.",es:"Control del ventilador no disponible en esta tarjeta/controlador.",pt:"Controle da ventoinha indisponível nesta placa/driver.",ar:"التحكم في المروحة غير متاح على هذه البطاقة/التعريف."},
+ fan_admin:{pl:"Aby zmieniać prędkość wentylatorów, uruchom aplikację jako Administrator (prawy klik na plik → „Uruchom jako administrator\").",en:"To change fan speed, run the app as Administrator (right-click the file → \"Run as administrator\").",de:"Zum Ändern der Lüfterdrehzahl die App als Administrator starten (Rechtsklick → „Als Administrator ausführen“).",fr:"Pour régler la vitesse du ventilateur, lancez l’application en tant qu’administrateur (clic droit → « Exécuter en tant qu’administrateur »).",es:"Para cambiar la velocidad del ventilador, ejecuta la app como Administrador (clic derecho → «Ejecutar como administrador»).",pt:"Para mudar a velocidade da ventoinha, execute o app como Administrador (clique direito → “Executar como administrador”).",ar:"لتغيير سرعة المروحة، شغّل التطبيق كمسؤول (نقر يمين → \"تشغيل كمسؤول\")."}
 };
 var LANG="pl";
 function t(k){var e=I18N[k];return e?(e[LANG]||e.en||e.pl||k):k;}
@@ -393,16 +398,22 @@ $("bRep").onclick=saveReport;$("vRep").onclick=saveReport;$("vClose").onclick=fu
 
 /* ---------- WENTYLATORY ---------- */
 function renderFans(d){
-  var f=(d&&d.fan)||{},infoEl=$("fanInfo"),ctrl=$("fanCtrl"),none=$("fanNone");
+  var f=(d&&d.fan)||{},infoEl=$("fanInfo"),ctrl=$("fanCtrl"),none=$("fanNone"),adm=$("fanAdmin");
   var sp=(f.speeds&&f.speeds.length)?f.speeds:((d&&d.gpu&&d.gpu.fan!=null)?[d.gpu.fan]:[]);
   infoEl.textContent=sp.length?("· "+sp.length+"× · "+sp.map(function(x){return Math.round(x)+"%";}).join(" / ")):"";
-  if(f.controllable){ctrl.style.display="flex";none.style.display="none";}
-  else{ctrl.style.display="none";none.style.display=(d&&d.gpu&&!d.gpu.err&&(d.gpu.mem_total>0))?"block":"none";}
+  if(f.controllable){
+    ctrl.style.display="flex";none.style.display="none";
+    // karta pozwala sterować, ale bez admina i tak się nie uda → uprzedź od razu
+    adm.style.display=(f.admin===false)?"block":"none";
+  }else{
+    ctrl.style.display="none";adm.style.display="none";
+    none.style.display=(d&&d.gpu&&!d.gpu.err&&(d.gpu.mem_total>0))?"block":"none";
+  }
 }
 function fanSyncUI(){var a=$("fanAuto").checked;$("fanRange").disabled=a;$("fanSet").disabled=a;}
 $("fanAuto").onchange=function(){fanSyncUI();if($("fanAuto").checked)post("api/fan/set",{auto:true});};
 $("fanRange").oninput=function(){$("fanVal").textContent=$("fanRange").value+"%";};
-$("fanSet").onclick=function(){fetch("api/fan/set",{method:"POST",body:JSON.stringify({speed:parseInt($("fanRange").value,10)})}).then(function(r){return r.json();}).then(function(r){if(!r.ok){$("fanNone").style.display="block";$("fanCtrl").style.display="none";}}).catch(function(){});};
+$("fanSet").onclick=function(){fetch("api/fan/set",{method:"POST",body:JSON.stringify({speed:parseInt($("fanRange").value,10)})}).then(function(r){return r.json();}).then(function(r){if(r.ok){$("fanAdmin").style.display="none";}else if(r.error==="ADMIN"){$("fanAdmin").style.display="block";}else{$("fanNone").style.display="block";$("fanCtrl").style.display="none";}}).catch(function(){});};
 
 /* ---------- AUTO-AKTUALIZACJA (UI) ---------- */
 function updRender(u){
