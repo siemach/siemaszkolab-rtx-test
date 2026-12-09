@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.1"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.2"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -20,6 +20,20 @@ UPDATE_MANIFEST_URL = os.environ.get(
 
 PORT = int(os.environ.get("DIAG_PORT", "7991"))
 IS_WIN = platform.system() == "Windows"
+
+# Na Windowsie każdy proces konsolowy (nvidia-smi itd.) błyska czarnym oknem.
+# _NOWIN wymusza uruchomienie bez okna — inaczej panel "mruga" przy odpytywaniu karty.
+_NOWIN = {}
+if IS_WIN:
+    _NOWIN["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        _si = subprocess.STARTUPINFO()
+        _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        _si.wShowWindow = 0  # SW_HIDE
+        _NOWIN["startupinfo"] = _si
+    except Exception:
+        pass
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 # PyInstaller: dane ladowane z sys._MEIPASS
 RES = getattr(sys, "_MEIPASS", BASE)
@@ -55,7 +69,7 @@ def smi():
     try:
         out = subprocess.check_output(
             ["nvidia-smi", "-i", "0", f"--query-gpu={q}", "--format=csv,noheader,nounits"],
-            text=True, timeout=5).strip()
+            text=True, timeout=5, **_NOWIN).strip()
         p = [x.strip() for x in out.split(",")]
         def f(i, d=0.0):
             try: return float(p[i])
@@ -79,7 +93,7 @@ def smi():
 def temp_limits():
     lim = {"target": 83, "maxop": 90, "slowdown": 96, "shutdown": 100}
     try:
-        out = subprocess.check_output(["nvidia-smi", "-i", "0", "-q", "-d", "TEMPERATURE"], text=True, timeout=5)
+        out = subprocess.check_output(["nvidia-smi", "-i", "0", "-q", "-d", "TEMPERATURE"], text=True, timeout=5, **_NOWIN)
         def grab(label, d):
             m = re.search(label + r"\s*:\s*(\d+)\s*C", out); return int(m.group(1)) if m else d
         lim["target"]=grab(r"GPU Target Temperature Specification",83); lim["maxop"]=grab(r"GPU Max Operating Temp",90)
@@ -123,7 +137,7 @@ def fan_info():
     """{speeds:[%...], count, controllable}. Odczyt z nvidia-smi, sterowalność z NVML."""
     speeds = []
     try:
-        out = subprocess.check_output(["nvidia-smi", "-i", "0", "-q", "-d", "FAN"], text=True, timeout=5)
+        out = subprocess.check_output(["nvidia-smi", "-i", "0", "-q", "-d", "FAN"], text=True, timeout=5, **_NOWIN)
         for m in re.finditer(r"Fan Speed\s*:\s*(\d+)\s*%", out):
             speeds.append(int(m.group(1)))
     except Exception:
