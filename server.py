@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.14"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.15"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -762,8 +762,15 @@ if __name__ == "__main__":
     print(f"{BRAND} RTX Test v{APP_VERSION} -> {url}  (memtest: {MEMTEST})")
     try: threading.Timer(1.0, lambda: _open_app_window(url)).start()
     except Exception: pass
-    # ciche sprawdzenie aktualizacji w tle przy starcie (nie blokuje panelu)
+    # sprawdzenie aktualizacji: raz przy starcie + cyklicznie co 30 min,
+    # żeby długo otwarta apka sama zauważyła nowszą wersję (nie tylko przy restarcie)
     threading.Timer(2.0, check_update).start()
+    def _periodic_check():
+        while True:
+            time.sleep(1800)
+            try: check_update()
+            except Exception: pass
+    threading.Thread(target=_periodic_check, daemon=True).start()
     # watchdog: gdy okno zamknięte (X) i nie trwa test — serwer sam się kończy,
     # żeby proces nie wisiał w Menedżerze i kopie się nie nawarstwiały
     threading.Thread(target=_idle_watchdog, daemon=True).start()
