@@ -547,6 +547,7 @@ function updRender(u){
   if(!u)return; M._upd=u;
   var ver=u.current||"—";
   var vc=$("verChip"); if(vc)vc.textContent="v"+ver;
+  if(ver&&ver!=="—"){try{document.title="SiemaszkoLab RTX Test v"+ver;}catch(e){}}
   $("updCur").textContent=ver;
   var bar=$("updBar"),msg=$("updMsg"),btn=$("updBtn"),prog=$("updProg"),fill=$("updProgFill");
   // pasek pokazuje się TYLKO gdy jest aktualizacja / pobieranie; gdy masz najnowszą = schowany

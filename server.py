@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.9"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.10"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -570,7 +570,7 @@ class Handler(BaseHTTPRequestHandler):
         for k,v in (extra or {}).items(): self.send_header(k,v)
         self.end_headers(); self.wfile.write(b)
     def do_GET(self):
-        if self.path == "/" or self.path.startswith("/index"):
+        if self.path == "/" or self.path.startswith("/?") or self.path.startswith("/index"):
             return self._send(200, INDEX, "text/html; charset=utf-8")
         if self.path.startswith("/api/metrics"):
             g = smi()
@@ -680,7 +680,10 @@ if __name__ == "__main__":
         # uruchomiony .exe ZAWSZE otworzył własne okno ze SWOJĄ wersją.
         srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     PORT = srv.server_address[1]
-    url = f"http://127.0.0.1:{PORT}/"
+    # Unikalny adres przy każdym starcie (wersja + znacznik czasu) — Edge/Chrome
+    # w trybie --app wiąże okno z adresem. Ten sam adres = odświeża/pokazuje STARĄ
+    # stronę z pamięci. Inny adres = ZAWSZE świeże okno i świeży interfejs.
+    url = f"http://127.0.0.1:{PORT}/?v={APP_VERSION}&t={int(time.time())}"
     print(f"{BRAND} RTX Test v{APP_VERSION} -> {url}  (memtest: {MEMTEST})")
     try: threading.Timer(1.0, lambda: _open_app_window(url)).start()
     except Exception: pass
