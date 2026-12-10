@@ -59,6 +59,13 @@
   .stat .k{font-size:10px;letter-spacing:2px;color:var(--dim);font-family:Orbitron,sans-serif;}
   .stat .v{font-weight:700;font-size:23px;line-height:1.1;margin-top:4px;}
   .stat .u{font-size:11px;color:var(--dim);}
+  .camtool{display:flex;gap:6px;align-items:center;font-weight:400;}
+  .camtool select{background:#0c1420;color:var(--ink);border:1px solid var(--line);font-family:inherit;font-size:11px;padding:3px 6px;max-width:150px;}
+  .camtool button{cursor:pointer;background:#0c1420;color:var(--cyan);border:1px solid var(--line);font-size:12px;padding:3px 8px;}
+  .camtool button:hover{border-color:var(--cyan);}
+  #camBox{position:relative;background:#000;border:1px solid var(--line);overflow:hidden;min-height:170px;display:none;margin-bottom:8px;}
+  #cam{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);min-height:170px;}
+  #cam.nomir{transform:none;}
   .ok{color:var(--green);text-shadow:var(--glow) var(--green);} .bad{color:var(--red);text-shadow:var(--glow) var(--red);}
   .foot{display:grid;grid-template-columns:1fr 260px 420px;gap:12px;}
   .term{border:1px solid var(--line);background:#04070b;padding:9px 12px;overflow:hidden;}
@@ -201,6 +208,16 @@
         </div>
         <button class="act rep" id="bRep" disabled data-i18n="btn_report" style="margin-top:8px">⬇ ZAPISZ RAPORT</button>
       </div>
+      <div class="panel" id="camPanel"><h3><span data-i18n="cam_title">KAMERA (PiP)</span>
+          <span class="camtool" id="camTools" style="display:none">
+            <select id="camSel"></select>
+            <button id="camMir" title="lustro">⇋</button>
+          </span>
+        </h3>
+        <div id="camBox"><video id="cam" autoplay muted playsinline></video></div>
+        <div id="camMsg" style="font-size:12px;color:var(--dim);margin-bottom:6px" data-i18n="cam_hint">Podgląd Twojej kamery w rogu — do nagrań z twarzą, jak u YouTuberów. Działa lokalnie, nic nie wysyła.</div>
+        <button class="act" id="camBtn" style="padding:6px 14px" data-i18n="cam_on">📷 Włącz kamerę</button>
+      </div>
     </div>
   </div>
 
@@ -324,7 +341,14 @@ var I18N={
  clk_admin:{pl:"Aby zmieniać zegary, uruchom aplikację jako Administrator.",en:"To change clocks, run the app as Administrator."},
  clk_note:{pl:"Pamięć: NVML liczy pełny zegar — +1000 MHz tutaj ≈ +500 w MSI Afterburner.",en:"Memory: NVML uses the full clock — +1000 MHz here ≈ +500 in MSI Afterburner."},
  clk_ok:{pl:"Zastosowano offsety.",en:"Offsets applied."},
- clk_reset_ok:{pl:"Wyzerowano.",en:"Reset done."}
+ clk_reset_ok:{pl:"Wyzerowano.",en:"Reset done."},
+ cam_title:{pl:"KAMERA (PiP)",en:"CAMERA (PiP)",de:"KAMERA (PiP)",fr:"CAMÉRA (PiP)",es:"CÁMARA (PiP)",pt:"CÂMERA (PiP)",ar:"الكاميرا (PiP)"},
+ cam_hint:{pl:"Podgląd Twojej kamery w rogu — do nagrań z twarzą, jak u YouTuberów. Działa lokalnie, nic nie wysyła.",en:"Your camera preview in the corner — for recordings with your face, like YouTubers do. Runs locally, sends nothing."},
+ cam_on:{pl:"📷 Włącz kamerę",en:"📷 Enable camera"},
+ cam_off:{pl:"📷 Wyłącz kamerę",en:"📷 Disable camera"},
+ cam_none:{pl:"Nie wykryto kamery.",en:"No camera detected."},
+ cam_err:{pl:"Nie udało się uruchomić kamery: ",en:"Could not start the camera: "},
+ cam_blocked:{pl:"Przeglądarka zablokowała kamerę (brak uprawnień). Zezwól na dostęp do kamery i spróbuj ponownie.",en:"The browser blocked the camera (no permission). Allow camera access and try again."}
 };
 var LANG="pl";
 function t(k){var e=I18N[k];return e?(e[LANG]||e.en||e.pl||k):k;}
@@ -473,6 +497,47 @@ function renderClocks(d){
 $("clkCore").oninput=clkFmt;$("clkMem").oninput=clkFmt;
 $("clkApply").onclick=function(){fetch("api/clocks/set",{method:"POST",body:JSON.stringify({core:parseInt($("clkCore").value,10),mem:parseInt($("clkMem").value,10)})}).then(function(r){return r.json();}).then(function(r){if(r.ok){clkMsg(t("clk_ok"),false);}else if(r.error==="ADMIN"){$("clkAdmin").style.display="block";clkMsg(t("clk_admin"),true);}else{clkMsg(r.error||"błąd",true);}}).catch(function(){});};
 $("clkReset").onclick=function(){fetch("api/clocks/reset",{method:"POST"}).then(function(r){return r.json();}).then(function(r){$("clkCore").value=0;$("clkMem").value=0;clkFmt();if(r.ok){clkMsg(t("clk_reset_ok"),false);}else if(r.error==="ADMIN"){$("clkAdmin").style.display="block";}}).catch(function(){});};
+
+/* ---------- KAMERA (PiP) — podgląd własnej kamery, do nagrań ---------- */
+var camStream=null, camMir=true;
+function camHasMedia(){return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);}
+function listCams(){
+  if(!camHasMedia())return;
+  navigator.mediaDevices.enumerateDevices().then(function(ds){
+    var sel=$("camSel"); if(!sel)return; sel.innerHTML="";
+    var cams=ds.filter(function(d){return d.kind==="videoinput";});
+    if(!cams.length){var o=document.createElement("option");o.textContent=t("cam_none");sel.appendChild(o);return;}
+    cams.forEach(function(c,i){var o=document.createElement("option");o.value=c.deviceId;o.textContent=c.label||("Kamera "+(i+1));sel.appendChild(o);});
+  }).catch(function(){});
+}
+function camStopTracks(){ if(camStream){camStream.getTracks().forEach(function(tk){tk.stop();});camStream=null;} }
+function camShowMsg(txt){ $("camMsg").textContent=txt; $("camMsg").style.display="block"; }
+function startCam(){
+  if(!camHasMedia()){camShowMsg(t("cam_blocked"));return;}
+  var id=$("camSel").value;
+  var cons={video:(id&&id.length>10)?{deviceId:{exact:id}}:true, audio:false};
+  camStopTracks();
+  navigator.mediaDevices.getUserMedia(cons).then(function(s){
+    camStream=s; var v=$("cam"); v.srcObject=s;
+    $("camBox").style.display="block"; $("camTools").style.display="flex";
+    $("camMsg").style.display="none"; $("camBtn").textContent=t("cam_off");
+    listCams();
+  }).catch(function(e){
+    var nm=(e&&e.name)||"";
+    if(nm==="NotAllowedError"||nm==="SecurityError"){camShowMsg(t("cam_blocked"));}
+    else{camShowMsg(t("cam_err")+((e&&e.message)||nm||e));}
+  });
+}
+function stopCam(){
+  camStopTracks(); $("cam").srcObject=null;
+  $("camBox").style.display="none"; $("camTools").style.display="none";
+  $("camMsg").style.display="block"; $("camBtn").textContent=t("cam_on");
+}
+$("camBtn").onclick=function(){ if(camStream)stopCam(); else startCam(); };
+$("camSel").onchange=function(){ if(camStream)startCam(); };
+$("camMir").onclick=function(){ camMir=!camMir; $("cam").classList.toggle("nomir",!camMir); };
+if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener("devicechange",listCams);
+setTimeout(listCams,500);
 
 /* ---------- AUTO-AKTUALIZACJA (UI) ---------- */
 function updRender(u){
