@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.15"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.16"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
