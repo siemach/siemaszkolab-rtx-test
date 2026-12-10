@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.8"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.9"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -672,7 +672,14 @@ def _open_app_window(url):
     return False
 
 if __name__ == "__main__":
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        # Port 7991 zajęty — najczęściej STARA kopia apki wciąż działa w tle.
+        # Zamiast cicho paść (noconsole!) bierzemy wolny port, żeby świeżo
+        # uruchomiony .exe ZAWSZE otworzył własne okno ze SWOJĄ wersją.
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    PORT = srv.server_address[1]
     url = f"http://127.0.0.1:{PORT}/"
     print(f"{BRAND} RTX Test v{APP_VERSION} -> {url}  (memtest: {MEMTEST})")
     try: threading.Timer(1.0, lambda: _open_app_window(url)).start()
