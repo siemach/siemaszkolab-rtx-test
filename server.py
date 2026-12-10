@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.10"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.11"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -639,11 +639,32 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps({"ok": ok, "error": err}))
         return self._send(404, "{}")
 
+PROFILE_MARK = "SiemaszkoLabRTXTest"   # stały znacznik profilu okna — po nim poznajemy NASZE okna
+
+def _close_old_app_windows():
+    """Zamyka WSZYSTKIE stare okna panelu (osobne procesy msedge/chrome z naszym profilem),
+    żeby nowy start nigdy nie pokazał starego interfejsu z pamięci. Nie rusza zwykłej
+    przeglądarki użytkownika — filtruje po naszym katalogu profilu. Windows only."""
+    if not IS_WIN:
+        return
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' or Name='chrome.exe'\" "
+          "| Where-Object { $_.CommandLine -like '*" + PROFILE_MARK + "*' } "
+          "| ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch {} }")
+    kw = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    if "startupinfo" in _NOWIN:
+        kw["startupinfo"] = _NOWIN["startupinfo"]
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+                        "-Command", ps], timeout=8, **kw)
+    except Exception:
+        pass
+
 def _open_app_window(url):
     """Otwiera panel jako OSOBNE OKNO APLIKACJI (tryb --app Edge/Chrome), nie kartę przeglądarki.
-    Własny wpis w pasku zadań + ikona ze strony. Fallback: zwykła przeglądarka."""
+    Najpierw ubija stare okna panelu, więc ZAWSZE jest dokładnie jedno, świeże okno.
+    Fallback: zwykła przeglądarka."""
     if IS_WIN:
-        import glob
+        _close_old_app_windows()   # zamknij poprzednie okno(a), nim otworzymy nowe
         pf   = os.environ.get("ProgramFiles", r"C:\Program Files")
         pfx  = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
         lad  = os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local"))
@@ -655,13 +676,14 @@ def _open_app_window(url):
             os.path.join(lad, r"Microsoft\Edge\Application\msedge.exe"),
             os.path.join(lad, r"Google\Chrome\Application\chrome.exe"),
         ]
-        profile = os.path.join(lad, "SiemaszkoLabRTXTest")
+        profile = os.path.join(lad, PROFILE_MARK)
         for exe in cands:
             try:
                 if os.path.exists(exe):
                     subprocess.Popen([exe, f"--app={url}", "--window-size=1340,920",
                                       f"--user-data-dir={profile}", "--no-first-run",
-                                      "--no-default-browser-check"],
+                                      "--no-default-browser-check",
+                                      "--disable-session-crashed-bubble", "--noerrdialogs"],
                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                     return True
             except Exception:
