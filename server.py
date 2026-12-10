@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.5"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.6"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -255,6 +255,14 @@ def clock_info_cached():
         return _CLK_CACHE["data"]
     d = clock_info(); _CLK_CACHE.update(ts=time.time(), data=d); return d
 
+_NVML_ERRS = {
+    1: "UNINITIALIZED", 2: "zły argument", 3: "funkcja nieobsługiwana przez sterownik — zaktualizuj sterownik NVIDIA",
+    4: "brak uprawnień — uruchom jako Administrator", 6: "nie znaleziono", 15: "karta zniknęła z magistrali (GPU lost)",
+    17: "argument poza zakresem", 18: "offset poza dozwolonym zakresem karty", 999: "błąd wewnętrzny sterownika",
+}
+def _nvml_err(rc):
+    return _NVML_ERRS.get(int(rc), "NVML kod %d" % int(rc))
+
 def clock_set(core=None, mem=None):
     if not _is_admin():
         return False, "ADMIN"
@@ -264,12 +272,14 @@ def clock_set(core=None, mem=None):
     h = _NVML["h"]
     try:
         if core is not None:
-            if lib.nvmlDeviceSetGpcClkVfOffset(h, int(core)) != 0:
-                return False, "Karta odrzuciła offset rdzenia."
+            rc = lib.nvmlDeviceSetGpcClkVfOffset(h, int(core))
+            if rc != 0:
+                return False, "Karta odrzuciła offset rdzenia (%s)." % _nvml_err(rc)
             _CLK_APPLIED["core"] = int(core); _CLK_APPLIED["touched"] = True
         if mem is not None and hasattr(lib, "nvmlDeviceSetMemClkVfOffset"):
-            if lib.nvmlDeviceSetMemClkVfOffset(h, int(mem)) != 0:
-                return False, "Karta odrzuciła offset pamięci."
+            rc = lib.nvmlDeviceSetMemClkVfOffset(h, int(mem))
+            if rc != 0:
+                return False, "Karta odrzuciła offset pamięci (%s)." % _nvml_err(rc)
             _CLK_APPLIED["mem"] = int(mem); _CLK_APPLIED["touched"] = True
         _CLK_CACHE["ts"] = 0.0
         return True, ""

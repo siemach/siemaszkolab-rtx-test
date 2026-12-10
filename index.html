@@ -452,7 +452,10 @@ $("fanSet").onclick=function(){fetch("api/fan/set",{method:"POST",body:JSON.stri
 var clkInit=false;
 function signed(v){v=Math.round(v||0);return (v>=0?"+":"")+v;}
 function clkFmt(){$("clkCoreVal").textContent=signed($("clkCore").value)+" MHz";$("clkMemVal").textContent=signed($("clkMem").value)+" MHz";}
-function clkMsg(txt,bad){var m=$("clkMsg");m.style.display="block";m.textContent=txt;m.style.color=bad?"#ffc23d":"#2bff88";}
+var _clkMsgT=null;
+function clkMsg(txt,bad){var m=$("clkMsg");m.style.display="block";m.textContent=txt;m.style.color=bad?"#ffc23d":"#2bff88";
+  if(_clkMsgT)clearTimeout(_clkMsgT);
+  _clkMsgT=setTimeout(function(){m.style.display="none";m.textContent="";},5000);}
 function renderClocks(d){
   var c=(d&&d.clk)||{},panel=$("clkPanel");
   if(!c.available){panel.style.display="none";return;}
