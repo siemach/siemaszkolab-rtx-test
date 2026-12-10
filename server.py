@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.11"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.13"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -570,6 +570,7 @@ class Handler(BaseHTTPRequestHandler):
         for k,v in (extra or {}).items(): self.send_header(k,v)
         self.end_headers(); self.wfile.write(b)
     def do_GET(self):
+        HB["last"] = time.time(); HB["served"] = True
         if self.path == "/" or self.path.startswith("/?") or self.path.startswith("/index"):
             return self._send(200, INDEX, "text/html; charset=utf-8")
         if self.path.startswith("/api/metrics"):
@@ -604,6 +605,7 @@ class Handler(BaseHTTPRequestHandler):
                               {"Content-Disposition": f'attachment; filename="{fn}"'})
         return self._send(404, "{}")
     def do_POST(self):
+        HB["last"] = time.time(); HB["served"] = True
         if self.path.startswith("/api/start"):
             ln = int(self.headers.get("Content-Length","0") or "0")
             try: d = json.loads(self.rfile.read(ln) or b"{}")
@@ -659,6 +661,53 @@ def _close_old_app_windows():
     except Exception:
         pass
 
+def _kill_other_instances():
+    """Pojedyncza instancja: przy starcie ubija WSZYSTKIE inne kopie naszego .exe
+    (oprócz własnego procesu i rodzica-bootloadera), żeby zombie-serwery się nie
+    nawarstwiały i żeby zwolnić port. Windows + frozen only."""
+    if not (IS_WIN and getattr(sys, "frozen", False)):
+        return
+    me = os.getpid()
+    try: par = os.getppid()
+    except Exception: par = -1
+    img = os.path.basename(sys.executable)
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name='" + img + "'\" "
+          "| Where-Object { $_.ProcessId -ne " + str(me) + " -and $_.ProcessId -ne " + str(par) + " } "
+          "| ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch {} }")
+    kw = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    if "startupinfo" in _NOWIN:
+        kw["startupinfo"] = _NOWIN["startupinfo"]
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+                        "-Command", ps], timeout=8, **kw)
+    except Exception:
+        pass
+
+# --- heartbeat: zamknięcie okna = koniec apki (serwer sam gaśnie, gdy okno nie pinga) ---
+HB = {"last": time.time(), "served": False}
+_START = time.time()
+def _shutdown():
+    try: stop_test()
+    except Exception: pass
+    try: _clock_safety_reset()
+    except Exception: pass
+    os._exit(0)
+def _idle_watchdog():
+    while True:
+        time.sleep(4)
+        try:
+            with LOCK: running = STATE.get("running")
+        except Exception:
+            running = False
+        if running:
+            continue   # trwa test — nie zamykaj, nawet jeśli okno chwilowo milczy
+        now = time.time()
+        if HB["served"]:
+            if now - HB["last"] > 12:   # okno zamknięte (nie odpytuje od 12 s) → zakończ
+                _shutdown()
+        elif now - _START > 40:         # okno nigdy się nie otworzyło → nie zostawaj sierotą
+            _shutdown()
+
 def _open_app_window(url):
     """Otwiera panel jako OSOBNE OKNO APLIKACJI (tryb --app Edge/Chrome), nie kartę przeglądarki.
     Najpierw ubija stare okna panelu, więc ZAWSZE jest dokładnie jedno, świeże okno.
@@ -694,6 +743,8 @@ def _open_app_window(url):
     return False
 
 if __name__ == "__main__":
+    _kill_other_instances()   # pojedyncza instancja: ubij stare kopie, zwolnij port
+    HB["last"] = time.time()
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:
@@ -711,4 +762,7 @@ if __name__ == "__main__":
     except Exception: pass
     # ciche sprawdzenie aktualizacji w tle przy starcie (nie blokuje panelu)
     threading.Timer(2.0, check_update).start()
+    # watchdog: gdy okno zamknięte (X) i nie trwa test — serwer sam się kończy,
+    # żeby proces nie wisiał w Menedżerze i kopie się nie nawarstwiały
+    threading.Thread(target=_idle_watchdog, daemon=True).start()
     srv.serve_forever()

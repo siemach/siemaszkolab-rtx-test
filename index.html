@@ -148,6 +148,7 @@
         <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-pow"></g></svg><div><span class="gval" id="vpow">0</span><span class="gunit">W</span></div><div class="gtitle"><span data-i18n="g_pow">POBÓR /</span><span id="plim">—</span> W</div></div>
         <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-util"></g></svg><div><span class="gval" id="vutil">0</span><span class="gunit">%</span></div><div class="gtitle" data-i18n="g_util">OBCIĄŻENIE</div></div>
         <div class="gauge"><svg viewBox="0 0 120 70"><g id="gg-clk"></g></svg><div><span class="gval" id="vclk">0</span><span class="gunit">MHz</span></div><div class="gtitle" data-i18n="g_clk">ZEGAR RDZENIA</div></div>
+        <div class="gauge" style="grid-column:1/-1"><svg viewBox="0 0 120 70"><g id="gg-mclk"></g></svg><div><span class="gval" id="vmclk">0</span><span class="gunit">MHz</span></div><div class="gtitle" data-i18n="g_mclk">ZEGAR PAMIĘCI</div></div>
       </div>
     </div>
 
@@ -268,6 +269,7 @@ var I18N={
  g_pow:{pl:"POBÓR /",en:"POWER /",de:"VERBRAUCH /",fr:"CONSO. /",es:"CONSUMO /",pt:"CONSUMO /",ar:"الطاقة /"},
  g_util:{pl:"OBCIĄŻENIE",en:"LOAD",de:"AUSLASTUNG",fr:"CHARGE",es:"CARGA",pt:"CARGA",ar:"التحميل"},
  g_clk:{pl:"ZEGAR RDZENIA",en:"CORE CLOCK",de:"KERNTAKT",fr:"FRÉQ. CŒUR",es:"RELOJ NÚCLEO",pt:"CLOCK DO NÚCLEO",ar:"تردد النواة"},
+ g_mclk:{pl:"ZEGAR PAMIĘCI",en:"MEMORY CLOCK",de:"SPEICHERTAKT",fr:"FRÉQ. MÉMOIRE",es:"RELOJ MEMORIA",pt:"CLOCK DA MEMÓRIA",ar:"تردد الذاكرة"},
  headroom_label:{pl:"ZAPAS:",en:"MARGIN:",de:"RESERVE:",fr:"MARGE :",es:"MARGEN:",pt:"MARGEM:",ar:"الهامش:"},
  headroom_note:{pl:"do throttlingu",en:"to throttling",de:"bis Drosselung",fr:"avant throttling",es:"hasta throttling",pt:"até throttling",ar:"حتى الاختناق"},
  viz_title:{pl:"WIZUALIZACJA",en:"VISUALIZATION",de:"VISUALISIERUNG",fr:"VISUALISATION",es:"VISUALIZACIÓN",pt:"VISUALIZAÇÃO",ar:"التمثيل المرئي"},
@@ -416,10 +418,11 @@ function tick(){
     $("vtxt").textContent=(used/1024).toFixed(1)+" / "+(tot/1024).toFixed(1)+" GB ("+(tot?Math.round(used/tot*100):0)+"%)";
     $("vused").textContent=(used/1024).toFixed(1)+" GB";$("vtotal").textContent=(tot/1024).toFixed(1)+" GB";$("vmid").textContent="karta "+(tot/1024).toFixed(0)+" GB";
     $("plim").textContent=Math.round(g.power_limit||0);
-    var temp=g.temp||0,pow=g.power||0,util=g.util||0,clk=g.clk_sm||0;
+    var temp=g.temp||0,pow=g.power||0,util=g.util||0,clk=g.clk_sm||0,mclk=g.clk_mem||0;
     gauge("gg-temp",temp,100,temp>83?"#ff3b4e":temp>72?"#ffc23d":"#2bff88");
     gauge("gg-pow",pow,g.power_limit||320,"#00e6ff");gauge("gg-util",util,100,"#2bff88");gauge("gg-clk",clk,3000,"#00e6ff");
-    $("vtemp").textContent=Math.round(temp);$("vpow").textContent=Math.round(pow);$("vutil").textContent=Math.round(util);$("vclk").textContent=Math.round(clk);
+    gauge("gg-mclk",mclk,Math.max(12000,mclk*1.1),"#8a7bff");
+    $("vtemp").textContent=Math.round(temp);$("vpow").textContent=Math.round(pow);$("vutil").textContent=Math.round(util);$("vclk").textContent=Math.round(clk);$("vmclk").textContent=Math.round(mclk);
     var L=d.limits||{target:83,slowdown:96,shutdown:100},lo=30,hi=L.shutdown||100,span=Math.max(1,hi-lo),cPct=(L.target-lo)/span*100,sPct=(L.slowdown-lo)/span*100;
     $("tfill").style.background="linear-gradient(90deg,#0a3a2a 0%,#2bff88 "+(cPct*0.55).toFixed(0)+"%,#ffc23d "+cPct.toFixed(0)+"%,#ffc23d "+(sPct-5).toFixed(0)+"%,#ff3b4e "+sPct.toFixed(0)+"%,#7a0f18 100%)";
     $("tmark").style.left=Math.max(0,Math.min(100,(temp-lo)/span*100))+"%";
