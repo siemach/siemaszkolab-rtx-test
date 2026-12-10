@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.13"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.14"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -670,8 +670,10 @@ def _kill_other_instances():
     me = os.getpid()
     try: par = os.getppid()
     except Exception: par = -1
-    img = os.path.basename(sys.executable)
-    ps = ("Get-CimInstance Win32_Process -Filter \"Name='" + img + "'\" "
+    # Dopasowanie po PREFIKSIE nazwy — łapie wszystkie warianty pliku
+    # (SiemaszkoLab-RTX-Test.exe, ...-NAJNOWSZA.exe, ...-1.1.13.exe itd.),
+    # nie tylko aktualną nazwę. Wyklucza własny proces i rodzica-bootloadera.
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name LIKE 'SiemaszkoLab-RTX-Test%'\" "
           "| Where-Object { $_.ProcessId -ne " + str(me) + " -and $_.ProcessId -ne " + str(par) + " } "
           "| ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch {} }")
     kw = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
