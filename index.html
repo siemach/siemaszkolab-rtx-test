@@ -19,6 +19,9 @@
   header:active{cursor:grabbing;}
   /* elementy interaktywne w nagłówku muszą dać się klikać, więc nie przeciągają okna */
   header .flag,header a,header button,header input,header select{-webkit-app-region:no-drag;}
+  .flag{cursor:pointer;display:inline-block;line-height:0;width:24px;height:16px;border:1px solid #0006;filter:grayscale(1);opacity:.6;transition:.12s;}
+  .flag svg{width:100%;height:100%;display:block;}
+  .flag:hover{opacity:1;}
   .brand{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:3px;font-size:22px;}
   .brand b{color:var(--green);text-shadow:var(--glow) var(--green);}
   .subt{font-family:Orbitron,sans-serif;letter-spacing:3px;color:var(--cyan);font-size:11px;text-shadow:var(--glow) var(--cyan);}
@@ -105,13 +108,13 @@
       <div class="brand">Siemaszko<b>Lab</b> <span class="subt">RTX DIAG</span></div>
       <div class="tag" id="tag" data-i18n="subtitle">Test sprawności karty graficznej</div>
       <div id="langbar" style="display:flex;gap:4px;margin-top:6px">
-        <span class="flag" data-lang="pl" title="Polski" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇵🇱</span>
-        <span class="flag" data-lang="en" title="English" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇬🇧</span>
-        <span class="flag" data-lang="de" title="Deutsch" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇩🇪</span>
-        <span class="flag" data-lang="fr" title="Français" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇫🇷</span>
-        <span class="flag" data-lang="es" title="Español" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇪🇸</span>
-        <span class="flag" data-lang="pt" title="Português (Brasil)" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇧🇷</span>
-        <span class="flag" data-lang="ar" title="العربية" style="cursor:pointer;font-size:19px;line-height:1;padding:2px;filter:grayscale(1);opacity:.6">🇸🇦</span>
+        <span class="flag" data-lang="pl" title="Polski"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect y="1" width="3" height="1" fill="#dc143c"/></svg></span>
+        <span class="flag" data-lang="en" title="English"><svg viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="4"/><rect x="25" width="10" height="30" fill="#fff"/><rect y="10" width="60" height="10" fill="#fff"/><rect x="27" width="6" height="30" fill="#C8102E"/><rect y="12" width="60" height="6" fill="#C8102E"/></svg></span>
+        <span class="flag" data-lang="de" title="Deutsch"><svg viewBox="0 0 3 3"><rect width="3" height="1" fill="#000"/><rect y="1" width="3" height="1" fill="#D00"/><rect y="2" width="3" height="1" fill="#FFCE00"/></svg></span>
+        <span class="flag" data-lang="fr" title="Français"><svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg></span>
+        <span class="flag" data-lang="es" title="Español"><svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/></svg></span>
+        <span class="flag" data-lang="pt" title="Português (Brasil)"><svg viewBox="0 0 28 20"><rect width="28" height="20" fill="#009b3a"/><path d="M14,2 L26,10 L14,18 L2,10 Z" fill="#fedf00"/><circle cx="14" cy="10" r="4" fill="#002776"/></svg></span>
+        <span class="flag" data-lang="ar" title="العربية"><svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006c35"/><rect x="4" y="13" width="22" height="1.4" fill="#fff"/><rect x="4" y="5" width="22" height="2" fill="#fff" opacity=".9"/></svg></span>
       </div>
     </div>
     <div class="gpuname">
