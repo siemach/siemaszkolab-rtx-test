@@ -12,7 +12,7 @@ TAGLINE = "Serwis i modyfikacje kart graficznych"
 # --------------------------------------------------
 
 # ---------- WERSJA + AUTO-AKTUALIZACJA ----------
-APP_VERSION = "1.1.4"              # <- PODBIJAJ przy każdym nowym buildzie .exe
+APP_VERSION = "1.1.5"              # <- PODBIJAJ przy każdym nowym buildzie .exe
 # Manifest nowej wersji (hostowany na siemaszko.info): {version,url,sha256,notes}
 UPDATE_MANIFEST_URL = os.environ.get(
     "DIAG_UPDATE_URL", "https://siemaszko.info/updates/rtx-test/latest.json")
@@ -450,21 +450,29 @@ def _spawn_swapper(newexe):
                           error="Auto-podmiana działa tylko w wersji .exe (tu uruchomiono skrypt).")
         return False
     target = sys.executable
+    img = os.path.basename(target)
     tmp = tempfile.gettempdir()
     bat = os.path.join(tmp, "rtxdiag_update.bat")
+    vbs = os.path.join(tmp, "rtxdiag_update.vbs")
     log = os.path.join(tmp, "rtxdiag_update.log")
     # Onefile PyInstaller = DWA procesy (bootloader-rodzic + dziecko). Plik .exe
-    # trzyma RODZIC, więc czekanie na PID dziecka zawieszało podmianę w kółko.
-    # Pewny wzorzec: próbuj przenieść nowy plik w pętli, aż stary się ZWOLNI
-    # (oba procesy padną) — z limitem prób, żeby nic nie wisiało w nieskończoność.
+    # trzyma RODZIC, więc czekanie na konkretny PID zawieszało podmianę w kółko
+    # (to był czarny cmd z "find <PID>" — stary błąd).
+    # Pewny wzorzec: ubij wszystkie instancje po NAZWIE (zwalnia blokadę pliku na
+    # pewno), potem przenieś nowy plik w pętli z limitem prób i odpal na nowo.
     script = (
         "@echo off\r\n"
         "setlocal enableextensions enabledelayedexpansion\r\n"
         "chcp 65001 >nul\r\n"
         f'set "NEW={newexe}"\r\n'
         f'set "DST={target}"\r\n'
+        f'set "IMG={img}"\r\n'
         f'set "LOG={log}"\r\n'
+        f'set "VBS={vbs}"\r\n'
         'echo [update] start > "%LOG%"\r\n'
+        'ping -n 2 127.0.0.1 >nul\r\n'
+        # bezpiecznik: zamknij każdą pozostałą kopię, żeby plik .exe się zwolnil
+        'taskkill /f /im "%IMG%" >> "%LOG%" 2>&1\r\n'
         "set /a N=0\r\n"
         ":retry\r\n"
         "ping -n 2 127.0.0.1 >nul\r\n"
@@ -472,7 +480,7 @@ def _spawn_swapper(newexe):
         "if not errorlevel 1 goto done\r\n"
         "set /a N+=1\r\n"
         'echo [update] plik zajety, proba !N! >> "%LOG%"\r\n'
-        "if !N! GEQ 90 goto giveup\r\n"
+        "if !N! GEQ 40 goto giveup\r\n"
         "goto retry\r\n"
         ":giveup\r\n"
         'copy /Y "%NEW%" "%DST%" >> "%LOG%" 2>&1\r\n'
@@ -480,17 +488,25 @@ def _spawn_swapper(newexe):
         'echo [update] uruchamiam nowa wersje >> "%LOG%"\r\n'
         'start "" "%DST%"\r\n'
         'del "%NEW%" >nul 2>&1\r\n'
+        'del "%VBS%" >nul 2>&1\r\n'
         'del "%~f0" >nul 2>&1\r\n'
     )
     with open(bat, "w", encoding="utf-8") as f:
         f.write(script)
-    # ukryte okno (żeby nie wyskakiwał czarny cmd) + własna grupa procesów,
-    # żeby pośrednik przeżył zamknięcie apki.
+    # VBS odpala bata z oknem w stylu 0 = CAŁKOWICIE niewidoczne (pewniejsze niż
+    # samo CREATE_NO_WINDOW, które czasem i tak mignie czarnym cmd).
+    vbscript = (
+        'Set s = CreateObject("WScript.Shell")\r\n'
+        's.Run Chr(34) & "' + bat + '" & Chr(34), 0, False\r\n'
+    )
+    with open(vbs, "w", encoding="utf-8") as f:
+        f.write(vbscript)
+    # własna grupa procesów, żeby pośrednik przeżył zamknięcie apki.
     kw = {"close_fds": True,
           "creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
     if "startupinfo" in _NOWIN:
         kw["startupinfo"] = _NOWIN["startupinfo"]
-    subprocess.Popen(["cmd", "/c", bat], **kw)
+    subprocess.Popen(["wscript.exe", "//B", "//Nologo", vbs], **kw)
     threading.Timer(1.0, lambda: os._exit(0)).start()   # daj HTTP odpowiedzi dojść, potem wyjdź
     return True
 
